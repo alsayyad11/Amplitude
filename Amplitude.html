@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Amplitude Analytics — Signal Intelligence Guide</title>
+<meta name="description" content="A comprehensive technical guide to Amplitude Analytics — covering core concepts, event tracking, behavioral analysis, and data interpretation." />
+<meta property="og:title" content="Amplitude Analytics — Signal Intelligence Guide" />
+<meta property="og:description" content="Authoritative documentation for product teams building data-informed digital products." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Noto+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" crossorigin="anonymous"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   DESIGN TOKENS — xAI-inspired system
+═══════════════════════════════════════════════════════ */
+:root {
+  /* Surfaces */
+  --canvas:           #0a0a0a;
+  --canvas-soft:      #1a1c20;
+  --canvas-card:      #191919;
+  --canvas-mid:       #363a3f;
+  /* Borders */
+  --hairline:         #212327;
+  --hairline-btn:     rgba(255,255,255,0.18);
+  /* Text */
+  --ink:              #ffffff;
+  --ink-hover:        #fafaf7;
+  --body:             #dadbdf;
+  --body-mid:         #7d8187;
+  --mute:             #7d8187;
+  /* Accents */
+  --sunset:           #ff7a17;
+  --sunset-soft:      #ffc285;
+  --dusk:             #7c3aed;
+  --twilight:         #c4b5fd;
+  --breeze:           #a0c3ec;
+  --midnight:         #0d1726;
+  /* Radius */
+  --r-sm:             8px;
+  --r-pill:           9999px;
+  /* Spacing */
+  --sp-xxs:           2px;
+  --sp-xs:            4px;
+  --sp-sm:            8px;
+  --sp-md:            12px;
+  --sp-lg:            16px;
+  --sp-xl:            24px;
+  --sp-2xl:           32px;
+  --sp-3xl:           48px;
+  --sp-4xl:           64px;
+  /* Layout */
+  --sidebar-w:        264px;
+  --header-h:         56px;
+  /* Fonts */
+  --font:             'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ar:          'Noto Sans Arabic', system-ui, sans-serif;
+  /* Code colours (dark) */
+  --code-kw:          #c4b5fd;
+  --code-fn:          #a0c3ec;
+  --code-str:         #ffc285;
+  --code-num:         #ff7a17;
+  --code-cm:          #7d8187;
+  --code-op:          #ffffff;
+  --code-bg:          #0d0d0f;
+}
+
+/* ── LIGHT THEME ── */
+[data-theme="light"] {
+  --canvas:           #f5f4f0;
+  --canvas-soft:      #eeeeed;
+  --canvas-card:      #f0efeb;
+  --canvas-mid:       #c8c9ce;
+  --hairline:         #dcddd8;
+  --hairline-btn:     rgba(0,0,0,0.18);
+  --ink:              #0a0a0a;
+  --ink-hover:        #1a1a18;
+  --body:             #44464a;
+  --body-mid:         #7d8187;
+  --mute:             #8d8f94;
+  --code-kw:          #7c3aed;
+  --code-fn:          #1d6fa4;
+  --code-str:         #b85000;
+  --code-num:         #c84b00;
+  --code-cm:          #8d8f94;
+  --code-op:          #0a0a0a;
+  --code-bg:          #e8e8e4;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  background: var(--canvas);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+body.is-ar { font-family: var(--font-ar); }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--canvas); }
+::-webkit-scrollbar-thumb { background: var(--canvas-mid); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--body-mid); }
+
+/* ═══════════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════════ */
+#header {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  background: var(--canvas);
+  border-bottom: 1px solid var(--hairline);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--sp-xl) 0 calc(var(--sidebar-w) + var(--sp-xl));
+  z-index: 200;
+  transition: padding 0.3s ease;
+}
+body.is-ar #header {
+  padding: 0 calc(var(--sidebar-w) + var(--sp-xl)) 0 var(--sp-xl);
+}
+
+/* Progress bar */
+#progress-bar {
+  position: fixed; top: var(--header-h); left: 0; right: 0;
+  height: 1px; z-index: 199; background: var(--hairline);
+}
+#progress-fill {
+  height: 100%; width: 0%;
+  background: var(--sunset);
+  transition: width 0.3s ease;
+}
+
+/* Logo */
+#header-logo {
+  display: flex; align-items: center; gap: var(--sp-sm);
+  text-decoration: none; cursor: pointer;
+  flex-shrink: 0;
+}
+.logo-mark {
+  width: 28px; height: 28px; border-radius: var(--r-sm);
+  border: 1px solid var(--hairline-btn);
+  display: grid; place-items: center;
+  background: var(--canvas-card);
+  flex-shrink: 0;
+}
+.logo-mark svg { width: 14px; height: 14px; fill: none; stroke: var(--sunset); stroke-width: 2; }
+.logo-text {
+  font-size: 14px; font-weight: 400; letter-spacing: -0.3px; color: var(--ink);
+}
+.logo-text .logo-accent { color: var(--body-mid); }
+
+/* Header actions */
+#header-actions { display: flex; align-items: center; gap: var(--sp-sm); }
+
+/* Language toggle */
+.lang-group {
+  display: flex; align-items: center; gap: 0;
+  border: 1px solid var(--hairline); border-radius: var(--r-pill);
+  padding: 3px; background: var(--canvas-soft);
+}
+.lang-btn {
+  padding: 4px 12px; border: none; background: transparent;
+  color: var(--body-mid); font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; border-radius: var(--r-pill);
+  transition: background 0.2s, color 0.2s;
+}
+.lang-btn.active { background: var(--canvas-card); color: var(--ink); }
+
+/* Icon buttons */
+.icon-btn {
+  width: 32px; height: 32px; border-radius: var(--r-pill);
+  border: 1px solid var(--hairline);
+  background: transparent; color: var(--body-mid);
+  cursor: pointer; display: grid; place-items: center;
+  font-size: 13px; transition: color 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--body-mid); }
+
+/* Hamburger */
+#menu-btn { display: none; }
+
+/* ═══════════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════════ */
+#sidebar {
+  position: fixed; top: var(--header-h); left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--canvas);
+  border-right: 1px solid var(--hairline);
+  overflow-y: auto; overflow-x: hidden;
+  padding: var(--sp-xl) 0 var(--sp-3xl);
+  z-index: 190; transition: transform 0.3s ease;
+}
+body.is-ar #sidebar {
+  left: auto; right: 0;
+  border-right: none; border-left: 1px solid var(--hairline);
+}
+
+.sidebar-search {
+  margin: 0 var(--sp-md) var(--sp-lg);
+  position: relative;
+}
+.sidebar-search input {
+  width: 100%; padding: var(--sp-sm) var(--sp-xl) var(--sp-sm) var(--sp-2xl);
+  background: var(--canvas-soft); border: 1px solid var(--hairline);
+  border-radius: var(--r-pill); color: var(--ink); font-family: var(--font);
+  font-size: 12px; outline: none; transition: border-color 0.2s;
+}
+body.is-ar .sidebar-search input {
+  padding: var(--sp-sm) var(--sp-2xl) var(--sp-sm) var(--sp-xl);
+}
+.sidebar-search input:focus { border-color: var(--body-mid); }
+.sidebar-search input::placeholder { color: var(--mute); }
+.sidebar-search .s-icon {
+  position: absolute; left: var(--sp-sm); top: 50%; transform: translateY(-50%);
+  color: var(--mute); font-size: 11px; pointer-events: none;
+}
+body.is-ar .sidebar-search .s-icon { left: auto; right: var(--sp-sm); }
+
+.nav-group-label {
+  padding: var(--sp-lg) var(--sp-xl) var(--sp-xs);
+  font-family: var(--font-mono); font-size: 10px; font-weight: 400;
+  letter-spacing: 1.4px; text-transform: uppercase; color: var(--mute);
+}
+.nav-item {
+  display: flex; align-items: center; gap: var(--sp-md);
+  padding: var(--sp-sm) var(--sp-xl); cursor: pointer;
+  font-size: 13px; color: var(--body-mid); position: relative;
+  text-decoration: none; border: none; background: none; width: 100%;
+  text-align: left; transition: color 0.15s, background 0.15s;
+}
+body.is-ar .nav-item { text-align: right; }
+.nav-item:hover { color: var(--ink); background: var(--canvas-soft); }
+.nav-item.active { color: var(--ink); }
+.nav-item.active::before {
+  content: ''; position: absolute;
+  left: 0; top: 4px; bottom: 4px; width: 2px;
+  background: var(--sunset); border-radius: 0 var(--r-pill) var(--r-pill) 0;
+}
+body.is-ar .nav-item.active::before {
+  left: auto; right: 0;
+  border-radius: var(--r-pill) 0 0 var(--r-pill);
+}
+.nav-item .nav-icon { width: 16px; text-align: center; font-size: 12px; flex-shrink: 0; }
+.nav-item .nav-label { flex: 1; }
+.nav-item .nav-num {
+  font-family: var(--font-mono); font-size: 10px; color: var(--canvas-mid);
+  flex-shrink: 0;
+}
+
+.sidebar-divider {
+  height: 1px; background: var(--hairline);
+  margin: var(--sp-sm) var(--sp-xl);
+}
+
+/* Sidebar overlay (mobile) */
+#overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); z-index: 180;
+}
+#overlay.show { display: block; }
+
+/* ═══════════════════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════════════════ */
+#main {
+  margin-left: var(--sidebar-w);
+  padding-top: var(--header-h);
+  min-height: 100vh;
+  transition: margin 0.3s ease;
+}
+body.is-ar #main { margin-left: 0; margin-right: var(--sidebar-w); }
+#content { max-width: 820px; margin: 0 auto; padding: var(--sp-4xl) var(--sp-2xl) var(--sp-4xl); }
+
+/* ═══════════════════════════════════════════════════════
+   SECTIONS
+═══════════════════════════════════════════════════════ */
+.section { display: none; }
+.section.active {
+  display: block;
+  animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════════════════ */
+.eyebrow {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400;
+  letter-spacing: 1.4px; text-transform: uppercase; color: var(--body-mid);
+  display: block; margin-bottom: var(--sp-lg);
+}
+.display-xl {
+  font-size: clamp(48px, 8vw, 96px); font-weight: 400;
+  line-height: 1; letter-spacing: -0.025em; color: var(--ink);
+}
+.display-lg {
+  font-size: clamp(36px, 6vw, 72px); font-weight: 400;
+  line-height: 1; letter-spacing: -0.025em; color: var(--ink);
+}
+.display-md {
+  font-size: clamp(28px, 4vw, 48px); font-weight: 400;
+  line-height: 1.05; letter-spacing: -0.025em; color: var(--ink);
+  margin-bottom: var(--sp-lg);
+}
+.display-sm {
+  font-size: 32px; font-weight: 400; line-height: 36px;
+  letter-spacing: -0.6px; color: var(--ink); margin-bottom: var(--sp-md);
+}
+.display-xs {
+  font-size: 20px; font-weight: 400; line-height: 28px; color: var(--ink);
+  margin-bottom: var(--sp-sm);
+}
+.body-lg { font-size: 18px; line-height: 28px; color: var(--body); }
+p { font-size: 16px; line-height: 26px; color: var(--body); margin-bottom: var(--sp-lg); }
+.text-mute { color: var(--mute); }
+
+/* Section header pattern */
+.section-header { margin-bottom: var(--sp-3xl); }
+.page-badge {
+  display: inline-flex; align-items: center; gap: var(--sp-xs);
+  border: 1px solid var(--hairline); border-radius: var(--r-pill);
+  padding: var(--sp-xs) var(--sp-md);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mute);
+  margin-bottom: var(--sp-xl);
+}
+
+h2 {
+  font-size: 24px; font-weight: 400; line-height: 30px;
+  letter-spacing: -0.4px; color: var(--ink);
+  margin: var(--sp-3xl) 0 var(--sp-lg);
+  padding-bottom: var(--sp-lg); border-bottom: 1px solid var(--hairline);
+}
+h2:first-of-type { margin-top: 0; }
+h3 {
+  font-size: 17px; font-weight: 400; line-height: 24px;
+  color: var(--ink); margin: var(--sp-xl) 0 var(--sp-md);
+}
+
+/* ═══════════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════════ */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: var(--sp-sm);
+  padding: var(--sp-sm) var(--sp-xl); border-radius: var(--r-pill);
+  background: var(--ink); color: var(--canvas); border: 1px solid var(--ink);
+  font-family: var(--font); font-size: 14px; font-weight: 400;
+  cursor: pointer; text-decoration: none;
+  transition: opacity 0.2s; white-space: nowrap;
+}
+.btn-primary:hover { opacity: 0.88; }
+
+.btn-outline {
+  display: inline-flex; align-items: center; gap: var(--sp-sm);
+  padding: var(--sp-sm) var(--sp-xl); border-radius: var(--r-pill);
+  background: transparent; color: var(--ink);
+  border: 1px solid var(--hairline-btn);
+  font-family: var(--font); font-size: 14px; font-weight: 400;
+  cursor: pointer; text-decoration: none;
+  transition: border-color 0.2s, color 0.2s; white-space: nowrap;
+}
+.btn-outline:hover { border-color: var(--body-mid); }
+
+.btn-sm {
+  padding: var(--sp-xs) var(--sp-md); font-size: 13px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════════ */
+.card {
+  background: var(--canvas-card); border: 1px solid var(--hairline);
+  border-radius: var(--r-sm); padding: var(--sp-xl);
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: var(--canvas-mid); }
+
+.card-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-lg); margin: var(--sp-xl) 0;
+}
+.card-grid-2 {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-lg); margin: var(--sp-xl) 0;
+}
+
+.card-icon {
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  border: 1px solid var(--hairline); background: var(--canvas-soft);
+  display: grid; place-items: center; font-size: 14px;
+  color: var(--body-mid); margin-bottom: var(--sp-lg);
+}
+.card-title { font-size: 16px; font-weight: 400; color: var(--ink); margin-bottom: var(--sp-sm); }
+.card-body { font-size: 14px; line-height: 22px; color: var(--body-mid); }
+
+/* Metric cards */
+.metrics-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--sp-md); margin: var(--sp-xl) 0;
+}
+.metric-card {
+  background: var(--canvas-card); border: 1px solid var(--hairline);
+  border-radius: var(--r-sm); padding: var(--sp-xl);
+}
+.metric-value {
+  font-family: var(--font-mono); font-size: 32px; font-weight: 400;
+  color: var(--ink); letter-spacing: -1px; display: block;
+  margin-bottom: var(--sp-xs);
+}
+.metric-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mute);
+}
+.metric-delta {
+  font-size: 12px; color: var(--sunset); margin-top: var(--sp-xs);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CALLOUT BOXES
+═══════════════════════════════════════════════════════ */
+.callout {
+  border-radius: var(--r-sm); padding: var(--sp-xl);
+  margin: var(--sp-xl) 0; border: 1px solid;
+  display: flex; gap: var(--sp-lg); align-items: flex-start;
+}
+.callout-icon { font-size: 15px; margin-top: 1px; flex-shrink: 0; }
+.callout-body { flex: 1; }
+.callout-title {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.2px;
+  text-transform: uppercase; margin-bottom: var(--sp-sm);
+}
+.callout p { font-size: 14px; line-height: 22px; color: var(--body); margin: 0; }
+
+.callout.note { background: rgba(160,195,236,0.06); border-color: rgba(160,195,236,0.2); }
+.callout.note .callout-title { color: var(--breeze); }
+.callout.note .callout-icon { color: var(--breeze); }
+
+.callout.warn { background: rgba(255,122,23,0.06); border-color: rgba(255,122,23,0.2); }
+.callout.warn .callout-title { color: var(--sunset); }
+.callout.warn .callout-icon { color: var(--sunset); }
+
+.callout.example { background: rgba(196,181,253,0.06); border-color: rgba(196,181,253,0.2); }
+.callout.example .callout-title { color: var(--twilight); }
+.callout.example .callout-icon { color: var(--twilight); }
+
+.callout.success { background: rgba(100,220,140,0.06); border-color: rgba(100,220,140,0.2); }
+.callout.success .callout-title { color: #6cd987; }
+.callout.success .callout-icon { color: #6cd987; }
+
+/* ═══════════════════════════════════════════════════════
+   CODE BLOCKS
+═══════════════════════════════════════════════════════ */
+pre {
+  background: var(--code-bg); border: 1px solid var(--hairline);
+  border-radius: var(--r-sm); padding: var(--sp-xl);
+  margin: var(--sp-xl) 0; overflow-x: auto;
+  font-family: var(--font-mono); font-size: 13px; line-height: 22px;
+  position: relative;
+}
+.pre-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-md) var(--sp-xl);
+  border-bottom: 1px solid var(--hairline);
+  margin: calc(-1 * var(--sp-xl)) calc(-1 * var(--sp-xl)) var(--sp-xl);
+  background: var(--canvas-soft); border-radius: var(--r-sm) var(--r-sm) 0 0;
+}
+.pre-lang {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mute);
+}
+.copy-btn {
+  display: flex; align-items: center; gap: var(--sp-xs);
+  padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-pill);
+  border: 1px solid var(--hairline-btn); background: transparent;
+  color: var(--mute); font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 0.8px; cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.copy-btn:hover { color: var(--ink); border-color: var(--body-mid); }
+.copy-btn.copied { color: #6cd987; border-color: #6cd987; }
+
+pre code { color: var(--body); }
+.kw  { color: var(--code-kw); }
+.fn  { color: var(--code-fn); }
+.str { color: var(--code-str); }
+.num { color: var(--code-num); }
+.cm  { color: var(--code-cm); font-style: italic; }
+.op  { color: var(--code-op); }
+
+code:not(pre code) {
+  font-family: var(--font-mono); font-size: 13px;
+  background: var(--canvas-soft); border: 1px solid var(--hairline);
+  border-radius: 4px; padding: 1px 6px; color: var(--sunset-soft);
+}
+
+/* ═══════════════════════════════════════════════════════
+   TABLES
+═══════════════════════════════════════════════════════ */
+.data-table { width: 100%; border-collapse: collapse; margin: var(--sp-xl) 0; font-size: 14px; }
+.data-table thead tr {
+  border-bottom: 1px solid var(--hairline);
+}
+.data-table th {
+  padding: var(--sp-md) var(--sp-lg); text-align: left;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mute);
+  background: var(--canvas-soft);
+}
+body.is-ar .data-table th { text-align: right; }
+.data-table td {
+  padding: var(--sp-md) var(--sp-lg); color: var(--body);
+  border-bottom: 1px solid var(--hairline);
+}
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: var(--r-pill);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.8px;
+  text-transform: uppercase; border: 1px solid;
+}
+.tag.sunset { color: var(--sunset); border-color: rgba(255,122,23,0.3); background: rgba(255,122,23,0.08); }
+.tag.breeze { color: var(--breeze); border-color: rgba(160,195,236,0.3); background: rgba(160,195,236,0.08); }
+.tag.twilight { color: var(--twilight); border-color: rgba(196,181,253,0.3); background: rgba(196,181,253,0.08); }
+.tag.mute { color: var(--mute); border-color: var(--hairline); background: var(--canvas-soft); }
+
+/* ═══════════════════════════════════════════════════════
+   STEPS
+═══════════════════════════════════════════════════════ */
+.steps { margin: var(--sp-xl) 0; display: flex; flex-direction: column; gap: 2px; }
+.step {
+  display: flex; gap: var(--sp-xl); align-items: flex-start;
+  padding: var(--sp-xl); background: var(--canvas-card);
+  border: 1px solid var(--hairline); border-radius: var(--r-sm);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.step:hover { border-color: var(--canvas-mid); transform: translateX(4px); }
+body.is-ar .step:hover { transform: translateX(-4px); }
+.step-num {
+  width: 28px; height: 28px; border-radius: var(--r-pill);
+  border: 1px solid var(--hairline); background: var(--canvas-soft);
+  display: grid; place-items: center; flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 11px; color: var(--mute);
+}
+.step.active-step .step-num { border-color: var(--sunset); color: var(--sunset); background: rgba(255,122,23,0.08); }
+.step-content { flex: 1; }
+.step-title { font-size: 15px; color: var(--ink); margin-bottom: var(--sp-xs); }
+.step-desc { font-size: 14px; color: var(--body-mid); line-height: 22px; }
+
+/* ═══════════════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════════════ */
+.tab-group { margin: var(--sp-xl) 0; }
+.tab-nav {
+  display: flex; gap: 2px; border-bottom: 1px solid var(--hairline);
+  margin-bottom: var(--sp-xl); overflow-x: auto;
+}
+.tab-btn {
+  padding: var(--sp-sm) var(--sp-lg); border: none; background: none;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--mute); cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color 0.2s, border-color 0.2s; white-space: nowrap;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active { color: var(--ink); border-bottom-color: var(--sunset); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeUp 0.25s ease both; }
+
+/* ═══════════════════════════════════════════════════════
+   CHECKLIST
+═══════════════════════════════════════════════════════ */
+.checklist { list-style: none; margin: var(--sp-lg) 0; display: flex; flex-direction: column; gap: var(--sp-sm); }
+.checklist li {
+  display: flex; gap: var(--sp-md); align-items: flex-start;
+  font-size: 14px; color: var(--body);
+}
+.checklist li .ci {
+  width: 18px; height: 18px; border-radius: var(--r-pill);
+  border: 1px solid; display: grid; place-items: center;
+  font-size: 9px; flex-shrink: 0; margin-top: 1px;
+}
+.checklist.good li .ci { border-color: rgba(108,217,135,0.4); color: #6cd987; background: rgba(108,217,135,0.08); }
+.checklist.bad  li .ci { border-color: rgba(255,80,80,0.4);  color: #ff5050;  background: rgba(255,80,80,0.08); }
+
+/* ═══════════════════════════════════════════════════════
+   FAQ
+═══════════════════════════════════════════════════════ */
+.faq-list { margin: var(--sp-xl) 0; display: flex; flex-direction: column; gap: 2px; }
+.faq-item { border: 1px solid var(--hairline); border-radius: var(--r-sm); overflow: hidden; }
+.faq-question {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-lg); padding: var(--sp-xl); cursor: pointer;
+  background: var(--canvas-card); border: none; color: var(--ink);
+  font-family: var(--font); font-size: 15px; text-align: left;
+  transition: background 0.2s;
+}
+body.is-ar .faq-question { text-align: right; }
+.faq-question:hover { background: var(--canvas-soft); }
+.faq-icon { flex-shrink: 0; color: var(--mute); font-size: 12px; transition: transform 0.25s; }
+.faq-item.open .faq-icon { transform: rotate(180deg); }
+.faq-answer {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.35s cubic-bezier(0.16,1,0.3,1);
+  background: var(--canvas-card);
+}
+.faq-item.open .faq-answer { max-height: 600px; }
+.faq-answer-inner {
+  padding: 0 var(--sp-xl) var(--sp-xl);
+  font-size: 14px; line-height: 24px; color: var(--body-mid);
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--sp-lg);
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHARTS & CANVASES
+═══════════════════════════════════════════════════════ */
+.chart-container {
+  background: var(--canvas-card); border: 1px solid var(--hairline);
+  border-radius: var(--r-sm); padding: var(--sp-xl); margin: var(--sp-xl) 0;
+}
+.chart-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: var(--sp-xl);
+}
+.chart-title { font-size: 15px; color: var(--ink); margin-bottom: var(--sp-xs); }
+.chart-subtitle { font-size: 12px; color: var(--mute); }
+
+/* Signal canvas */
+#signal-canvas { width: 100%; height: 160px; display: block; }
+.signal-controls {
+  display: flex; gap: var(--sp-xl); margin-top: var(--sp-lg);
+  flex-wrap: wrap;
+}
+.ctrl-group { flex: 1; min-width: 160px; }
+.ctrl-label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mute); margin-bottom: var(--sp-sm);
+  display: flex; justify-content: space-between;
+}
+.ctrl-label span { color: var(--sunset); }
+input[type="range"] {
+  width: 100%; accent-color: var(--sunset);
+  height: 2px; cursor: pointer;
+}
+
+/* Retention heatmap */
+.heatmap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.heatmap-table th {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--mute); padding: var(--sp-sm);
+  text-align: center; font-weight: 400;
+}
+.heatmap-table td {
+  text-align: center; padding: 6px; border: 1px solid var(--hairline);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400;
+}
+.hm-high  { background: rgba(255,122,23,0.35); color: var(--ink); }
+.hm-mid   { background: rgba(255,122,23,0.18); color: var(--body); }
+.hm-low   { background: rgba(255,122,23,0.06); color: var(--body-mid); }
+.hm-label { font-size: 11px; color: var(--body-mid); text-align: left; padding-left: var(--sp-sm); }
+
+/* Funnel bars */
+.funnel { display: flex; flex-direction: column; gap: var(--sp-sm); margin: var(--sp-xl) 0; }
+.funnel-step-row { position: relative; }
+.funnel-label-row {
+  display: flex; justify-content: space-between; margin-bottom: 4px;
+  font-size: 12px; color: var(--body-mid);
+}
+.funnel-pct-label { font-family: var(--font-mono); }
+.funnel-bar-track {
+  height: 36px; background: var(--canvas-soft); border-radius: var(--r-sm);
+  overflow: hidden; border: 1px solid var(--hairline);
+}
+.funnel-bar-fill {
+  height: 100%; border-radius: var(--r-sm);
+  display: flex; align-items: center; padding: 0 var(--sp-md);
+  font-family: var(--font-mono); font-size: 11px; color: var(--canvas);
+  transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+  white-space: nowrap;
+}
+.funnel-drop { font-size: 11px; color: var(--mute); margin-top: 2px; }
+
+/* ═══════════════════════════════════════════════════════
+   HERO SECTION
+═══════════════════════════════════════════════════════ */
+#hero-wave {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 180px; overflow: hidden; pointer-events: none;
+}
+#wave-canvas { width: 100%; height: 100%; display: block; }
+
+.hero-section {
+  position: relative; min-height: 500px;
+  padding: var(--sp-4xl) 0 var(--sp-4xl);
+  border-bottom: 1px solid var(--hairline); overflow: hidden;
+}
+.hero-section::before {
+  content: '';
+  position: absolute; top: -50%; left: -10%; right: -10%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 50%, rgba(124,58,237,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 30%, rgba(255,122,23,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 2; }
+.hero-actions { display: flex; gap: var(--sp-md); flex-wrap: wrap; margin-top: var(--sp-2xl); }
+
+/* Math display */
+.math-block {
+  background: var(--canvas-card); border: 1px solid var(--hairline);
+  border-radius: var(--r-sm); padding: var(--sp-xl); margin: var(--sp-xl) 0;
+  font-family: var(--font-mono); font-size: 16px; color: var(--ink);
+  text-align: center; letter-spacing: 1px;
+}
+.math-block .math-label {
+  font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--mute); margin-bottom: var(--sp-md); display: block;
+}
+.math-var { color: var(--twilight); }
+.math-op  { color: var(--sunset); }
+.math-num { color: var(--sunset-soft); }
+.math-comment {
+  font-size: 11px; color: var(--mute); margin-top: var(--sp-md);
+  font-style: italic; letter-spacing: 0;
+}
+
+/* Navigation buttons */
+.nav-btns {
+  display: flex; justify-content: space-between; gap: var(--sp-md);
+  margin-top: var(--sp-4xl); padding-top: var(--sp-xl);
+  border-top: 1px solid var(--hairline);
+}
+.nav-page-btn {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: var(--sp-md) var(--sp-xl);
+  border: 1px solid var(--hairline); border-radius: var(--r-sm);
+  background: var(--canvas-card); cursor: pointer;
+  transition: border-color 0.2s; text-decoration: none; font-family: var(--font);
+}
+.nav-page-btn:hover { border-color: var(--canvas-mid); }
+.nav-page-btn .npb-label {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--mute);
+}
+.nav-page-btn .npb-title { font-size: 13px; color: var(--ink); }
+.nav-page-btn.next { margin-left: auto; text-align: right; }
+body.is-ar .nav-page-btn.next { margin-left: 0; margin-right: auto; text-align: left; }
+
+/* ═══════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════ */
+footer {
+  background: var(--canvas);
+  border-top: 1px solid var(--hairline);
+  padding: var(--sp-3xl) var(--sp-xl);
+  margin-left: var(--sidebar-w);
+}
+body.is-ar footer { margin-left: 0; margin-right: var(--sidebar-w); }
+.footer-inner { max-width: 820px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--sp-xl); }
+.footer-copy { font-size: 13px; color: var(--mute); }
+.footer-links { display: flex; gap: var(--sp-xl); }
+.footer-links a { font-size: 13px; color: var(--mute); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--ink); }
+
+/* ═══════════════════════════════════════════════════════
+   BREADCRUMB
+═══════════════════════════════════════════════════════ */
+.breadcrumb {
+  display: flex; align-items: center; gap: var(--sp-sm);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.8px;
+  color: var(--mute); margin-bottom: var(--sp-xl);
+}
+.breadcrumb .sep { color: var(--canvas-mid); }
+.breadcrumb span.link { cursor: pointer; transition: color 0.2s; }
+.breadcrumb span.link:hover { color: var(--ink); }
+
+/* ═══════════════════════════════════════════════════════
+   USE CASE CARDS
+═══════════════════════════════════════════════════════ */
+.use-case-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-lg); margin: var(--sp-xl) 0;
+}
+.use-case-card {
+  background: var(--canvas-card); border: 1px solid var(--hairline);
+  border-radius: var(--r-sm); padding: var(--sp-xl);
+  display: flex; flex-direction: column; gap: var(--sp-md);
+  transition: border-color 0.2s;
+}
+.use-case-card:hover { border-color: var(--canvas-mid); }
+.uc-sector {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.4px;
+  text-transform: uppercase; color: var(--mute);
+}
+.uc-title { font-size: 16px; color: var(--ink); }
+.uc-desc { font-size: 13px; line-height: 21px; color: var(--body-mid); }
+.uc-metrics { display: flex; gap: var(--sp-lg); flex-wrap: wrap; }
+.uc-metric { }
+.uc-metric-val { font-family: var(--font-mono); font-size: 20px; color: var(--sunset); display: block; }
+.uc-metric-lbl { font-size: 11px; color: var(--mute); }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #header { padding: 0 var(--sp-xl); }
+  body.is-ar #header { padding: 0 var(--sp-xl); }
+  #sidebar {
+    transform: translateX(-100%);
+  }
+  body.is-ar #sidebar { transform: translateX(100%); }
+  #sidebar.open { transform: translateX(0); }
+  #menu-btn { display: grid; }
+  #main { margin-left: 0 !important; }
+  footer { margin-left: 0 !important; margin-right: 0 !important; }
+  #content { padding: var(--sp-xl) var(--sp-lg) var(--sp-3xl); }
+  .card-grid-2 { grid-template-columns: 1fr; }
+  .hero-section { padding: var(--sp-2xl) 0; }
+  #progress-bar { top: var(--header-h); }
+}
+
+/* Chip / badge */
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-sm); margin: var(--sp-md) 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: var(--sp-xs) var(--sp-md); border-radius: var(--r-pill);
+  border: 1px solid var(--hairline); background: var(--canvas-soft);
+  font-size: 12px; color: var(--body-mid);
+}
+.chip.accent { border-color: rgba(255,122,23,0.3); color: var(--sunset); background: rgba(255,122,23,0.06); }
+.chip i { font-size: 10px; }
+
+/* Formula block */
+.formula-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--sp-lg); flex-wrap: wrap;
+}
+.fraction {
+  display: inline-flex; flex-direction: column; align-items: center;
+  font-family: var(--font-mono);
+}
+.fraction .numerator, .fraction .denominator { padding: 2px var(--sp-sm); }
+.fraction .frac-line { width: 100%; height: 1px; background: var(--body-mid); }
+
+/* Section progress badge */
+.progress-indicator {
+  display: flex; align-items: center; gap: var(--sp-sm);
+  margin-bottom: var(--sp-xl);
+}
+.progress-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--canvas-mid);
+}
+.progress-dot.done { background: var(--sunset); }
+</style>
+</head>
+<body>
+
+<!-- ═════════════════════════════════════════════
+     HEADER
+═════════════════════════════════════════════ -->
+<header id="header">
+  <div id="header-logo" onclick="navigate(0)">
+    <div class="logo-mark">
+      <svg viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="1,10 4,4 7,8 10,2 13,6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">Amplitude<span class="logo-accent">.guide</span></span>
+  </div>
+  <div id="header-actions">
+    <div class="lang-group">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btn-ar" onclick="setLang('ar')">AR</button>
+    </div>
+    <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
+      <i class="fa-solid fa-moon"></i>
+    </button>
+    <button class="icon-btn" id="menu-btn" onclick="toggleSidebar()" aria-label="Toggle menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+</header>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ═════════════════════════════════════════════
+     SIDEBAR
+═════════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-search">
+    <i class="fa-solid fa-magnifying-glass s-icon"></i>
+    <input type="text" id="search" placeholder="Search sections…" oninput="filterNav(this.value)" autocomplete="off" />
+  </div>
+  <div id="nav-list"></div>
+</nav>
+
+<!-- ═════════════════════════════════════════════
+     MAIN CONTENT
+═════════════════════════════════════════════ -->
+<main id="main">
+  <div id="content">
+
+  <!-- ══════════════════════════════════════
+       SECTION 0 — HERO / HOME
+  ══════════════════════════════════════ -->
+  <div class="section active" id="sec-0">
+    <div class="hero-section">
+      <div class="hero-content">
+        <span class="eyebrow" id="t-home-eyebrow">Signal Intelligence Platform</span>
+        <h1 class="display-lg" id="t-home-title">Understand every<br/>user action.</h1>
+        <p class="body-lg" style="max-width:520px; margin-top:var(--sp-xl);" id="t-home-subtitle">
+          A complete technical reference for product teams building data-informed digital products with Amplitude Analytics.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="navigate(1)">
+            <i class="fa-solid fa-book-open"></i>
+            <span id="t-home-cta1">Start Reading</span>
+          </button>
+          <button class="btn-outline" onclick="navigate(6)">
+            <i class="fa-solid fa-chart-bar"></i>
+            <span id="t-home-cta2">View Charts</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-row" style="margin-top:var(--sp-3xl)">
+      <div class="metric-card">
+        <span class="metric-value">17</span>
+        <span class="metric-label" id="t-home-m1">Chapters</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-value">50+</span>
+        <span class="metric-label" id="t-home-m2">Code Examples</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-value">EN/AR</span>
+        <span class="metric-label" id="t-home-m3">Bilingual</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-value">2025</span>
+        <span class="metric-label" id="t-home-m4">Edition</span>
+      </div>
+    </div>
+
+    <div style="margin-top:var(--sp-3xl)">
+      <span class="eyebrow" id="t-home-explore-label">Topics Covered</span>
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon"><i class="fa-solid fa-wave-square"></i></div>
+          <div class="card-title" id="t-home-card1-title">Signal & Frequency</div>
+          <div class="card-body" id="t-home-card1-body">Understand user behavior as measurable signals with amplitude, frequency, and noise concepts.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <div class="card-title" id="t-home-card2-title">Funnels & Retention</div>
+          <div class="card-body" id="t-home-card2-body">Track conversion sequences and cohort retention with interactive visualizations.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon"><i class="fa-solid fa-code"></i></div>
+          <div class="card-title" id="t-home-card3-title">SDK Integration</div>
+          <div class="card-body" id="t-home-card3-body">Step-by-step implementation guide with real code examples for browser and mobile.</div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <span></span>
+      <a class="nav-page-btn next" href="#" onclick="navigate(1);return false;">
+        <span class="npb-label" id="t-home-next-label">Next</span>
+        <span class="npb-title" id="t-home-next-title">Introduction &rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 1 — INTRODUCTION
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-1">
+    <div class="breadcrumb">
+      <span class="link" onclick="navigate(0)" id="t-bc-home">Home</span>
+      <span class="sep">/</span>
+      <span id="t-bc-1">Introduction</span>
+    </div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-book-open"></i>&nbsp; <span id="t-s1-badge">Chapter 01</span></div>
+      <h1 class="display-md" id="t-s1-title">Introduction to Amplitude Analytics</h1>
+      <p class="body-lg" id="t-s1-subtitle">What product analytics is, why it matters, and how Amplitude became the industry standard.</p>
+    </div>
+
+    <h2 id="t-s1-h1">What is Product Analytics?</h2>
+    <p id="t-s1-p1">Building a physical device gives you almost no visibility into how customers use it after purchase. A digital product is fundamentally different — every button press, every page load, every abandoned checkout is a signal waiting to be captured and interpreted.</p>
+    <p id="t-s1-p2"><strong style="color:var(--ink)">Product Analytics</strong> is the discipline of collecting, structuring, and extracting meaning from this stream of behavioral signals so that product teams can make evidence-based decisions rather than relying on intuition or proxy metrics.</p>
+
+    <div class="callout example">
+      <span class="callout-icon"><i class="fa-solid fa-lightbulb"></i></span>
+      <div class="callout-body">
+        <div class="callout-title" id="t-s1-ex1-t">Real-World Scenario</div>
+        <p id="t-s1-ex1-b">A team spent six weeks building a "Smart Templates" feature. Post-launch, engagement metrics didn't move. With Amplitude, they discovered: 12 % of users who saw the entry point clicked it, 68 % abandoned after the first screen, and almost nobody returned for a second use. Without that data, the team would have deleted the feature. Instead, they redesigned the first-run experience and saw adoption increase 340 % in the following sprint.</p>
+      </div>
+    </div>
+
+    <h2 id="t-s1-h2">The Event — Core Building Block</h2>
+    <p id="t-s1-p3">Every analysis in Amplitude originates from a single primitive: the <strong style="color:var(--ink)">Event</strong>. An event is a discrete, timestamped action performed by an identified user. It is the atomic unit of behavioral data.</p>
+    <pre><div class="pre-header"><span class="pre-lang">JSON — Event Payload</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> <span id="t-copy">Copy</span></button></div><code><span class="cm">// A single Amplitude event object</span>
+{
+  <span class="str">"event_type"</span>: <span class="str">"checkout_completed"</span>,
+  <span class="str">"user_id"</span>:   <span class="str">"usr_8f3a2c"</span>,
+  <span class="str">"time"</span>:      <span class="num">1704067200000</span>,
+  <span class="str">"event_properties"</span>: {
+    <span class="str">"total_amount"</span>: <span class="num">149.99</span>,
+    <span class="str">"currency"</span>:     <span class="str">"USD"</span>,
+    <span class="str">"item_count"</span>:   <span class="num">3</span>,
+    <span class="str">"payment_method"</span>: <span class="str">"card"</span>
+  },
+  <span class="str">"user_properties"</span>: {
+    <span class="str">"plan"</span>:    <span class="str">"pro"</span>,
+    <span class="str">"country"</span>: <span class="str">"US"</span>
+  }
+}</code></pre>
+
+    <h2 id="t-s1-h3">The Analytics Improvement Cycle</h2>
+    <p id="t-s1-p4">Product analytics is not a one-time audit. It is a continuous improvement loop:</p>
+    <div class="steps">
+      <div class="step active-step"><div class="step-num">01</div><div class="step-content"><div class="step-title" id="t-s1-step1">Ship Feature</div><div class="step-desc" id="t-s1-step1d">Release a new capability or update to production users.</div></div></div>
+      <div class="step"><div class="step-num">02</div><div class="step-content"><div class="step-title" id="t-s1-step2">Capture Signals</div><div class="step-desc" id="t-s1-step2d">Record behavioral events in real-time via the Amplitude SDK.</div></div></div>
+      <div class="step"><div class="step-num">03</div><div class="step-content"><div class="step-title" id="t-s1-step3">Identify Patterns</div><div class="step-desc" id="t-s1-step3d">Detect drop-offs, friction points, and engagement patterns.</div></div></div>
+      <div class="step"><div class="step-num">04</div><div class="step-content"><div class="step-title" id="t-s1-step4">Make Decisions</div><div class="step-desc" id="t-s1-step4d">Prioritize changes based on evidence, not assumption.</div></div></div>
+      <div class="step"><div class="step-num">05</div><div class="step-content"><div class="step-title" id="t-s1-step5">Repeat</div><div class="step-desc" id="t-s1-step5d">Every decision generates new behavioral data to analyze.</div></div></div>
+    </div>
+
+    <h2 id="t-s1-h4">Tool Landscape Comparison</h2>
+    <table class="data-table">
+      <thead><tr><th id="t-s1-th1">Tool Type</th><th id="t-s1-th2">Focus</th><th id="t-s1-th3">Primary Team</th><th id="t-s1-th4">Tracking Level</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag breeze" id="t-s1-tr1c1">Web Analytics</span></td><td id="t-s1-tr1c2">Traffic &amp; sessions</td><td id="t-s1-tr1c3">Marketing</td><td><span class="tag mute" id="t-s1-tr1c4">Anonymous</span></td></tr>
+        <tr><td><span class="tag sunset" id="t-s1-tr2c1">Product Analytics</span></td><td id="t-s1-tr2c2">User behavior inside product</td><td id="t-s1-tr2c3">Product &amp; Engineering</td><td><span class="tag sunset" id="t-s1-tr2c4">Identified</span></td></tr>
+        <tr><td><span class="tag twilight" id="t-s1-tr3c1">Business Intelligence</span></td><td id="t-s1-tr3c2">Revenue &amp; business KPIs</td><td id="t-s1-tr3c3">Leadership</td><td><span class="tag mute" id="t-s1-tr3c4">Aggregate</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(0);return false;">
+        <span class="npb-label" id="t-prev-label-1">Previous</span>
+        <span class="npb-title" id="t-prev-title-1">&larr; Home</span>
+      </a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(2);return false;">
+        <span class="npb-label" id="t-next-label-1">Next Chapter</span>
+        <span class="npb-title" id="t-next-title-1">What is Amplitude? &rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 2 — WHAT IS AMPLITUDE?
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-2">
+    <div class="breadcrumb">
+      <span class="link" onclick="navigate(0)" id="t-bc-home-2">Home</span>
+      <span class="sep">/</span>
+      <span id="t-bc-2">What is Amplitude?</span>
+    </div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-chart-line"></i>&nbsp; <span id="t-s2-badge">Chapter 02</span></div>
+      <h1 class="display-md" id="t-s2-title">What is Amplitude?</h1>
+      <p class="body-lg" id="t-s2-subtitle">The platform that turned behavioral data into a competitive advantage for thousands of product teams.</p>
+    </div>
+
+    <h2 id="t-s2-h1">Platform Overview</h2>
+    <p id="t-s2-p1">Amplitude is a digital analytics platform that helps companies understand user behavior across web and mobile applications. Founded in 2012, it processes hundreds of billions of events per month for thousands of companies including Dropbox, Twitter, Shopify, and Peloton.</p>
+    <p id="t-s2-p2">Unlike traditional web analytics that tracks anonymous page views, Amplitude builds a longitudinal record of each identified user — tracking their entire journey from first touch to churn, across every device and session.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+        <div class="card-title" id="t-s2-f1-t">Analyze</div>
+        <div class="card-body" id="t-s2-f1-b">Build funnels, retention curves, user journeys, and behavioral segments without writing SQL.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-flask"></i></div>
+        <div class="card-title" id="t-s2-f2-t">Experiment</div>
+        <div class="card-body" id="t-s2-f2-b">Run A/B tests with statistical rigor and connect experiment results directly to behavioral outcomes.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-robot"></i></div>
+        <div class="card-title" id="t-s2-f3-t">Recommend</div>
+        <div class="card-body" id="t-s2-f3-b">Deliver AI-powered personalization using behavioral signals to predict next-best actions.</div>
+      </div>
+    </div>
+
+    <h2 id="t-s2-h2">Architecture at a Glance</h2>
+    <p id="t-s2-p3">Amplitude operates as a cloud-native data platform with four distinct layers:</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><div class="step-content"><div class="step-title" id="t-s2-a1">Ingestion Layer</div><div class="step-desc" id="t-s2-a1d">Browser SDK, iOS/Android SDKs, server-side APIs, and third-party CDP integrations send raw events to Amplitude's ingestion pipeline.</div></div></div>
+      <div class="step"><div class="step-num">02</div><div class="step-content"><div class="step-title" id="t-s2-a2">Processing Layer</div><div class="step-desc" id="t-s2-a2d">Events are enriched, identity-resolved, deduplicated, and stored in Amplitude's proprietary columnar data store (Snowflake-adjacent).</div></div></div>
+      <div class="step"><div class="step-num">03</div><div class="step-content"><div class="step-title" id="t-s2-a3">Query Layer</div><div class="step-desc" id="t-s2-a3d">Real-time behavioral queries — funnels, retention cohorts, path analyses — execute against the processed event store.</div></div></div>
+      <div class="step"><div class="step-num">04</div><div class="step-content"><div class="step-title" id="t-s2-a4">Presentation Layer</div><div class="step-desc" id="t-s2-a4d">Results surface in the Amplitude dashboard, embedded charts, or via the Charts API for custom integrations.</div></div></div>
+    </div>
+
+    <h2 id="t-s2-h3">Amplitude vs. Alternatives</h2>
+    <table class="data-table">
+      <thead><tr><th id="t-s2-th1">Platform</th><th id="t-s2-th2">Type</th><th id="t-s2-th3">Identity</th><th id="t-s2-th4">Best For</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color:var(--ink)">Amplitude</strong></td><td id="t-s2-td11">Product Analytics</td><td><span class="tag sunset">Identified</span></td><td id="t-s2-td13">Product &amp; growth teams</td></tr>
+        <tr><td>Mixpanel</td><td id="t-s2-td21">Product Analytics</td><td><span class="tag sunset">Identified</span></td><td id="t-s2-td23">Event-centric analysis</td></tr>
+        <tr><td>Google Analytics 4</td><td id="t-s2-td31">Web Analytics</td><td><span class="tag mute">Pseudonymous</span></td><td id="t-s2-td33">Marketing attribution</td></tr>
+        <tr><td>FullStory</td><td id="t-s2-td41">Session Replay</td><td><span class="tag breeze">Identified</span></td><td id="t-s2-td43">UX &amp; session debugging</td></tr>
+      </tbody>
+    </table>
+
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(1);return false;"><span class="npb-label" id="t-prev-label-2">Previous</span><span class="npb-title" id="t-prev-title-2">&larr; Introduction</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(3);return false;"><span class="npb-label" id="t-next-label-2">Next</span><span class="npb-title" id="t-next-title-2">Core Concepts &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 3 — CORE CONCEPTS
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-3">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-3">Home</span><span class="sep">/</span><span id="t-bc-3">Core Concepts</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-cubes"></i>&nbsp; <span id="t-s3-badge">Chapter 03</span></div>
+      <h1 class="display-md" id="t-s3-title">Core Concepts</h1>
+      <p class="body-lg" id="t-s3-subtitle">Events, properties, users, and sessions — the four primitives that compose every Amplitude analysis.</p>
+    </div>
+
+    <div class="tab-group">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-events')" id="t-s3-tab1">Events</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-props')" id="t-s3-tab2">Properties</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-users')" id="t-s3-tab3">Users</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-sessions')" id="t-s3-tab4">Sessions</button>
+      </div>
+      <div id="tab-events" class="tab-panel active">
+        <p id="t-s3-ev-p1">An event is any discrete action that a user takes inside your product. Events have a name (the action taken) and optionally a set of event properties (contextual metadata about that action).</p>
+        <pre><div class="pre-header"><span class="pre-lang">JavaScript — Browser SDK</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div><code><span class="kw">import</span> <span class="op">*</span> <span class="kw">as</span> <span class="fn">amplitude</span> <span class="kw">from</span> <span class="str">'@amplitude/analytics-browser'</span>;
+
+<span class="cm">// Initialize</span>
+<span class="fn">amplitude</span>.<span class="fn">init</span>(<span class="str">'YOUR_API_KEY'</span>, <span class="str">'user@example.com'</span>);
+
+<span class="cm">// Track an event</span>
+<span class="fn">amplitude</span>.<span class="fn">track</span>(<span class="str">'Button Clicked'</span>, {
+  button_name: <span class="str">'upgrade_cta'</span>,
+  page:        <span class="str">'pricing'</span>,
+  experiment:  <span class="str">'exp_v2'</span>,
+});</code></pre>
+        <div class="callout note"><span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span><div class="callout-body"><div class="callout-title" id="t-s3-ev-note-t">Naming Convention</div><p id="t-s3-ev-note-b">Use Object-Verb format: "Song Played", "Dashboard Viewed", "Invoice Downloaded". Avoid vague names like "click" or "tap" — they tell you nothing about intent.</p></div></div>
+      </div>
+      <div id="tab-props" class="tab-panel">
+        <p id="t-s3-pr-p1">Amplitude supports two property scopes. <strong style="color:var(--ink)">Event Properties</strong> describe the specific event (what happened). <strong style="color:var(--ink)">User Properties</strong> describe the user who performed it (who they are).</p>
+        <table class="data-table"><thead><tr><th id="t-s3-pr-th1">Property Type</th><th id="t-s3-pr-th2">Scope</th><th id="t-s3-pr-th3">Persists?</th><th id="t-s3-pr-th4">Example</th></tr></thead><tbody>
+          <tr><td id="t-s3-pr-td11">Event Property</td><td id="t-s3-pr-td12">Single event</td><td id="t-s3-pr-td13"><span class="tag mute">No</span></td><td><code>file_format: "pdf"</code></td></tr>
+          <tr><td id="t-s3-pr-td21">User Property</td><td id="t-s3-pr-td22">All future events</td><td id="t-s3-pr-td23"><span class="tag sunset">Yes</span></td><td><code>plan: "enterprise"</code></td></tr>
+          <tr><td id="t-s3-pr-td31">Group Property</td><td id="t-s3-pr-td32">All users in group</td><td id="t-s3-pr-td33"><span class="tag sunset">Yes</span></td><td><code>company_size: 250</code></td></tr>
+        </tbody></table>
+      </div>
+      <div id="tab-users" class="tab-panel">
+        <p id="t-s3-us-p1">Amplitude's identity model resolves multiple device identifiers to a single user profile using a deterministic graph. A user has a permanent <code>user_id</code> (set by your system) and a temporary <code>device_id</code> (set by the SDK). When you call <code>setUserId()</code>, Amplitude merges the device's history with the identified user profile.</p>
+        <pre><div class="pre-header"><span class="pre-lang">JavaScript — Identity</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div><code><span class="cm">// On sign-in: associate device with user</span>
+<span class="fn">amplitude</span>.<span class="fn">setUserId</span>(<span class="str">'user_8f3a2c'</span>);
+
+<span class="cm">// Set user profile attributes</span>
+<span class="kw">const</span> <span class="fn">identifyEvent</span> <span class="op">=</span> <span class="kw">new</span> <span class="fn">amplitude</span>.<span class="fn">Identify</span>();
+<span class="fn">identifyEvent</span>.<span class="fn">set</span>(<span class="str">'plan'</span>, <span class="str">'pro'</span>);
+<span class="fn">identifyEvent</span>.<span class="fn">set</span>(<span class="str">'signup_date'</span>, <span class="str">'2024-01-15'</span>);
+<span class="fn">amplitude</span>.<span class="fn">identify</span>(<span class="fn">identifyEvent</span>);</code></pre>
+      </div>
+      <div id="tab-sessions" class="tab-panel">
+        <p id="t-s3-se-p1">A session is a continuous period of user activity. By default, Amplitude defines a session as a sequence of events with no gap exceeding 30 minutes. Sessions are identified by a <code>session_id</code> (typically a Unix timestamp of session start) automatically managed by the SDK.</p>
+        <div class="callout warn"><span class="callout-icon"><i class="fa-solid fa-triangle-exclamation"></i></span><div class="callout-body"><div class="callout-title" id="t-s3-se-warn-t">Session Timeout Configuration</div><p id="t-s3-se-warn-b">The default 30-minute inactivity threshold can be changed via SDK configuration. For real-time applications like games or live streams, consider shorter timeouts. For email-heavy workflows, longer thresholds may be appropriate.</p></div></div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(2);return false;"><span class="npb-label" id="t-prev-label-3">Previous</span><span class="npb-title" id="t-prev-title-3">&larr; What is Amplitude?</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(4);return false;"><span class="npb-label" id="t-next-label-3">Next</span><span class="npb-title" id="t-next-title-3">Frequency &amp; Signal &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 4 — FREQUENCY & SIGNAL
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-4">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-4">Home</span><span class="sep">/</span><span id="t-bc-4">Frequency &amp; Signal</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-wave-square"></i>&nbsp; <span id="t-s4-badge">Chapter 04</span></div>
+      <h1 class="display-md" id="t-s4-title">Frequency &amp; Signal</h1>
+      <p class="body-lg" id="t-s4-subtitle">User behavior is a signal. Amplitude is the instrument that measures, filters, and amplifies it.</p>
+    </div>
+
+    <h2 id="t-s4-h1">Behavior as a Signal</h2>
+    <p id="t-s4-p1">The word "Amplitude" is borrowed from signal physics: it describes the magnitude of a wave's displacement from equilibrium. In product analytics, the amplitude of a behavioral signal is how strongly and how often users engage with a feature. High amplitude = strong, frequent engagement. Low amplitude = weak or infrequent use.</p>
+    <p id="t-s4-p2">Three signal characteristics map directly to product health metrics:</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon" style="color:var(--sunset)"><i class="fa-solid fa-arrow-up-wide-short"></i></div>
+        <div class="card-title" id="t-s4-c1-t">Amplitude (Magnitude)</div>
+        <div class="card-body" id="t-s4-c1-b">How intensely users engage per session. Maps to depth-of-use metrics: events per session, features used, actions per visit.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="color:var(--breeze)"><i class="fa-solid fa-rotate"></i></div>
+        <div class="card-title" id="t-s4-c2-t">Frequency (Cadence)</div>
+        <div class="card-body" id="t-s4-c2-b">How often users return. Maps to retention and DAU/MAU ratio. The "stickiness" of your product.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="color:var(--twilight)"><i class="fa-solid fa-sliders"></i></div>
+        <div class="card-title" id="t-s4-c3-t">Signal-to-Noise Ratio</div>
+        <div class="card-body" id="t-s4-c3-b">How much of your event data is meaningful behavioral signal vs. noise (bot traffic, internal users, test events).</div>
+      </div>
+    </div>
+
+    <h2 id="t-s4-h2">Interactive Signal Visualization</h2>
+    <p id="t-s4-p3">Adjust the controls below to see how amplitude (engagement intensity) and frequency (return cadence) shape the behavioral signal of your users.</p>
+    <div class="chart-container">
+      <div class="chart-header">
+        <div><div class="chart-title" id="t-s4-wave-title">Behavioral Signal Waveform</div><div class="chart-subtitle" id="t-s4-wave-sub">A·sin(2πft) — adjust parameters to model engagement patterns</div></div>
+      </div>
+      <canvas id="signal-canvas"></canvas>
+      <div class="signal-controls">
+        <div class="ctrl-group">
+          <div class="ctrl-label">Amplitude (Engagement Intensity) <span id="amp-val">1.0</span></div>
+          <input type="range" id="amp-slider" min="0.1" max="2" step="0.1" value="1.0" oninput="updateSignal()">
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Frequency (Return Cadence) <span id="freq-val">1.0</span></div>
+          <input type="range" id="freq-slider" min="0.5" max="4" step="0.5" value="1.0" oninput="updateSignal()">
+        </div>
+      </div>
+    </div>
+
+    <h2 id="t-s4-h3">Filtering Signal from Noise</h2>
+    <p id="t-s4-p4">Every dataset contains noise — events that don't reflect genuine user intent. Identifying and filtering these is critical before drawing conclusions.</p>
+    <div class="card-grid-2">
+      <div class="callout warn">
+        <span class="callout-icon"><i class="fa-solid fa-xmark"></i></span>
+        <div class="callout-body">
+          <div class="callout-title" id="t-s4-noise-t">Common Noise Sources</div>
+          <p id="t-s4-noise-b">Internal team members, QA automation bots, load testing traffic, crawler agents. Exclude via user property filters or blocked device IDs.</p>
+        </div>
+      </div>
+      <div class="callout success">
+        <span class="callout-icon"><i class="fa-solid fa-check"></i></span>
+        <div class="callout-body">
+          <div class="callout-title" id="t-s4-signal-t">Clean Signal Practices</div>
+          <p id="t-s4-signal-b">Set <code>is_internal: true</code> on all team accounts. Use Amplitude's blocklist to exclude known bots. Apply cohort filters in every chart.</p>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(3);return false;"><span class="npb-label" id="t-prev-label-4">Previous</span><span class="npb-title" id="t-prev-title-4">&larr; Core Concepts</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(5);return false;"><span class="npb-label" id="t-next-label-4">Next</span><span class="npb-title" id="t-next-title-4">Mathematical Basis &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 5 — MATHEMATICAL BASIS
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-5">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-5">Home</span><span class="sep">/</span><span id="t-bc-5">Mathematical Basis</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-calculator"></i>&nbsp; <span id="t-s5-badge">Chapter 05</span></div>
+      <h1 class="display-md" id="t-s5-title">Mathematical Foundations</h1>
+      <p class="body-lg" id="t-s5-subtitle">The formulas and statistical principles underlying every Amplitude chart.</p>
+    </div>
+
+    <h2 id="t-s5-h1">Retention Rate</h2>
+    <p id="t-s5-p1">Retention measures the percentage of a cohort that returns and performs a qualifying event after a given interval from their first use (Day 0).</p>
+    <div class="math-block">
+      <span class="math-label">N-Day Retention Rate</span>
+      <div class="formula-row">
+        <span class="math-var">Retention<sub>N</sub></span>
+        <span class="math-op"> = </span>
+        <div class="fraction">
+          <span class="numerator"><span class="math-var">Users</span><sub> active on Day N</sub></span>
+          <div class="frac-line"></div>
+          <span class="denominator"><span class="math-var">Users</span><sub> active on Day 0</sub></span>
+        </div>
+        <span class="math-op"> × </span>
+        <span class="math-num">100</span>
+      </div>
+      <div class="math-comment">Example: 1,000 users in cohort, 250 return on Day 7 → 25% Day-7 retention</div>
+    </div>
+
+    <h2 id="t-s5-h2">Stickiness (DAU / MAU)</h2>
+    <p id="t-s5-p2">Stickiness measures how habitual a product is. A ratio above 0.20 is considered healthy for most SaaS products. Messaging apps like WhatsApp reach 0.70+.</p>
+    <div class="math-block">
+      <span class="math-label">Stickiness Ratio</span>
+      <div class="formula-row">
+        <span class="math-var">Stickiness</span>
+        <span class="math-op"> = </span>
+        <div class="fraction">
+          <span class="numerator"><span class="math-var">DAU</span></span>
+          <div class="frac-line"></div>
+          <span class="denominator"><span class="math-var">MAU</span></span>
+        </div>
+      </div>
+      <div class="math-comment">DAU = Daily Active Users&nbsp;&nbsp;|&nbsp;&nbsp;MAU = Monthly Active Users</div>
+    </div>
+
+    <h2 id="t-s5-h3">Funnel Conversion Rate</h2>
+    <p id="t-s5-p3">A funnel measures the sequential conversion through a defined series of steps. Each step's rate is conditional on completing the prior step.</p>
+    <div class="math-block">
+      <span class="math-label">Step Conversion Rate</span>
+      <div class="formula-row">
+        <span class="math-var">CR<sub>step n</sub></span>
+        <span class="math-op"> = </span>
+        <div class="fraction">
+          <span class="numerator"><span class="math-var">Users</span><sub> completing step n</sub></span>
+          <div class="frac-line"></div>
+          <span class="denominator"><span class="math-var">Users</span><sub> entering step n−1</sub></span>
+        </div>
+      </div>
+      <div class="math-comment">Overall funnel rate = CR₁ × CR₂ × CR₃ × … × CRₙ</div>
+    </div>
+
+    <h2 id="t-s5-h4">Statistical Significance in A/B Tests</h2>
+    <p id="t-s5-p4">Before declaring an experiment a winner, Amplitude requires results to reach statistical significance — typically p &lt; 0.05, meaning there is less than a 5 % probability that the observed difference is due to chance.</p>
+    <div class="math-block">
+      <span class="math-label">Z-Score for Proportion Test</span>
+      <div class="formula-row">
+        <span class="math-var">Z</span>
+        <span class="math-op"> = </span>
+        <div class="fraction">
+          <span class="numerator"><span class="math-var">p</span><sub>treatment</sub> <span class="math-op">−</span> <span class="math-var">p</span><sub>control</sub></span>
+          <div class="frac-line"></div>
+          <span class="denominator">&radic;(<span class="math-var">p</span><sub>pooled</sub>(1 − <span class="math-var">p</span><sub>pooled</sub>) × (1/<span class="math-var">n</span><sub>A</sub> + 1/<span class="math-var">n</span><sub>B</sub>))</span>
+        </div>
+      </div>
+      <div class="math-comment">|Z| &gt; 1.96 corresponds to p &lt; 0.05 (two-tailed, 95 % confidence)</div>
+    </div>
+
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(4);return false;"><span class="npb-label" id="t-prev-label-5">Previous</span><span class="npb-title" id="t-prev-title-5">&larr; Frequency &amp; Signal</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(6);return false;"><span class="npb-label" id="t-next-label-5">Next</span><span class="npb-title" id="t-next-title-5">Visualization &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 6 — CHARTS & VISUALIZATION
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-6">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-6">Home</span><span class="sep">/</span><span id="t-bc-6">Visualization</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-chart-bar"></i>&nbsp; <span id="t-s6-badge">Chapter 06</span></div>
+      <h1 class="display-md" id="t-s6-title">Charts &amp; Visualization</h1>
+      <p class="body-lg" id="t-s6-subtitle">Interactive charts that demonstrate the core Amplitude analysis types.</p>
+    </div>
+
+    <h2 id="t-s6-h1">Funnel Analysis</h2>
+    <p id="t-s6-p1">A funnel chart reveals how many users complete each step in a sequential flow. Drop-offs between steps identify friction points requiring immediate attention.</p>
+    <div class="chart-container">
+      <div class="chart-header">
+        <div><div class="chart-title" id="t-s6-f-title">E-commerce Purchase Funnel</div><div class="chart-subtitle" id="t-s6-f-sub">14-day window · All users · Jan 2025</div></div>
+        <div class="chips"><span class="chip accent"><i class="fa-solid fa-users"></i> <span id="t-s6-f-badge">4,200 users</span></span></div>
+      </div>
+      <div class="funnel" id="funnel-container"></div>
+    </div>
+
+    <h2 id="t-s6-h2">Retention Cohort Heatmap</h2>
+    <p id="t-s6-p2">A retention heatmap shows how different cohorts of users retain over time. Each row is a weekly cohort; each column is a time interval (Day 1, 7, 14, 30). Darker cells indicate stronger retention.</p>
+    <div class="chart-container" style="overflow-x:auto">
+      <div class="chart-header"><div><div class="chart-title" id="t-s6-r-title">Cohort Retention — Q1 2025</div><div class="chart-subtitle" id="t-s6-r-sub">New user cohorts · Return rate by interval</div></div></div>
+      <table class="heatmap-table" id="retention-table"></table>
+    </div>
+
+    <h2 id="t-s6-h3">Event Frequency Over Time</h2>
+    <p id="t-s6-p3">A line chart tracks the daily count of specific events, revealing usage trends, seasonal patterns, and the impact of product releases.</p>
+    <div class="chart-container">
+      <canvas id="line-chart" height="260"></canvas>
+    </div>
+
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(5);return false;"><span class="npb-label" id="t-prev-label-6">Previous</span><span class="npb-title" id="t-prev-title-6">&larr; Mathematical Basis</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(7);return false;"><span class="npb-label" id="t-next-label-6">Next</span><span class="npb-title" id="t-next-title-6">Real Use Cases &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 7 — REAL USE CASES
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-7">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-7">Home</span><span class="sep">/</span><span id="t-bc-7">Use Cases</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-briefcase"></i>&nbsp; <span id="t-s7-badge">Chapter 07</span></div>
+      <h1 class="display-md" id="t-s7-title">Real Use Cases</h1>
+      <p class="body-lg" id="t-s7-subtitle">How product teams across industries apply Amplitude to solve real business problems.</p>
+    </div>
+    <div class="use-case-grid">
+      <div class="use-case-card">
+        <div class="uc-sector" id="t-uc1-sector">SaaS / B2B</div>
+        <div class="uc-title" id="t-uc1-title">Onboarding Optimization</div>
+        <div class="uc-desc" id="t-uc1-desc">A project management SaaS identified that users who connected their first integration within 24 hours had 3.4× higher 90-day retention. They redesigned onboarding to surface integrations in Step 2 (previously Step 6).</div>
+        <div class="uc-metrics">
+          <div class="uc-metric"><span class="uc-metric-val">+34%</span><span class="uc-metric-lbl" id="t-uc1-m1">D30 Retention</span></div>
+          <div class="uc-metric"><span class="uc-metric-val">-18%</span><span class="uc-metric-lbl" id="t-uc1-m2">Onboarding Drop</span></div>
+        </div>
+      </div>
+      <div class="use-case-card">
+        <div class="uc-sector" id="t-uc2-sector">E-commerce</div>
+        <div class="uc-title" id="t-uc2-title">Cart Abandonment Recovery</div>
+        <div class="uc-desc" id="t-uc2-desc">An online retailer used Amplitude's funnel analysis to find that 61% of cart abandonments occurred on the shipping cost reveal screen. They added a shipping estimator to the product page, recovering $2.4M in previously lost revenue.</div>
+        <div class="uc-metrics">
+          <div class="uc-metric"><span class="uc-metric-val">+22%</span><span class="uc-metric-lbl" id="t-uc2-m1">Checkout Rate</span></div>
+          <div class="uc-metric"><span class="uc-metric-val">$2.4M</span><span class="uc-metric-lbl" id="t-uc2-m2">Revenue Recovered</span></div>
+        </div>
+      </div>
+      <div class="use-case-card">
+        <div class="uc-sector" id="t-uc3-sector">Mobile / Consumer</div>
+        <div class="uc-title" id="t-uc3-title">Feature Adoption Sequencing</div>
+        <div class="uc-desc" id="t-uc3-desc">A fitness app found that users who tried the "Training Plans" feature before "Nutrition Tracking" had 2.1× higher 6-month retention. They updated their feature discovery flow to promote Training Plans first.</div>
+        <div class="uc-metrics">
+          <div class="uc-metric"><span class="uc-metric-val">+61%</span><span class="uc-metric-lbl" id="t-uc3-m1">6-Month Retention</span></div>
+          <div class="uc-metric"><span class="uc-metric-val">+40%</span><span class="uc-metric-lbl" id="t-uc3-m2">Feature Adoption</span></div>
+        </div>
+      </div>
+      <div class="use-case-card">
+        <div class="uc-sector" id="t-uc4-sector">Media / Content</div>
+        <div class="uc-title" id="t-uc4-title">Content Recommendation Engine</div>
+        <div class="uc-desc" id="t-uc4-desc">A streaming platform used Amplitude's behavioral cohorts to identify "power users" who watched 10+ hours per week. Recommending content to match their viewing patterns increased average session length by 18 minutes.</div>
+        <div class="uc-metrics">
+          <div class="uc-metric"><span class="uc-metric-val">+18m</span><span class="uc-metric-lbl" id="t-uc4-m1">Session Length</span></div>
+          <div class="uc-metric"><span class="uc-metric-val">+29%</span><span class="uc-metric-lbl" id="t-uc4-m2">Weekly Retention</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(6);return false;"><span class="npb-label" id="t-prev-label-7">Previous</span><span class="npb-title" id="t-prev-title-7">&larr; Visualization</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(8);return false;"><span class="npb-label" id="t-next-label-7">Next</span><span class="npb-title" id="t-next-title-7">App Walkthrough &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 8 — APP WALKTHROUGH
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-8">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-8">Home</span><span class="sep">/</span><span id="t-bc-8">App Walkthrough</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-compass"></i>&nbsp; <span id="t-s8-badge">Chapter 08</span></div>
+      <h1 class="display-md" id="t-s8-title">Application Walkthrough</h1>
+      <p class="body-lg" id="t-s8-subtitle">A guided tour of Amplitude's core analysis modules and how to navigate them effectively.</p>
+    </div>
+    <div class="tab-group">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-aw-dash')" id="t-s8-tab1">Dashboard</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-aw-chart')" id="t-s8-tab2">Chart Builder</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-aw-cohort')" id="t-s8-tab3">Cohorts</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-aw-path')" id="t-s8-tab4">Pathfinder</button>
+      </div>
+      <div id="tab-aw-dash" class="tab-panel active">
+        <h3 id="t-s8-d-h">Dashboard Overview</h3>
+        <p id="t-s8-d-p">The Amplitude Dashboard is your command center. It aggregates charts, alerts, and KPI summaries into a single view. Key elements include:</p>
+        <div class="steps">
+          <div class="step"><div class="step-num">01</div><div class="step-content"><div class="step-title" id="t-s8-d1">North Star Metric Widget</div><div class="step-desc" id="t-s8-d1d">Pin your single most important metric at the top. All other charts should provide context for whether this metric is moving in the right direction.</div></div></div>
+          <div class="step"><div class="step-num">02</div><div class="step-content"><div class="step-title" id="t-s8-d2">KPI Row</div><div class="step-desc" id="t-s8-d2d">5–8 key metrics with trend sparklines. Designed for weekly team review. Include DAU, retention D7, conversion rate, and feature adoption.</div></div></div>
+          <div class="step"><div class="step-num">03</div><div class="step-content"><div class="step-title" id="t-s8-d3">Experiment Summary</div><div class="step-desc" id="t-s8-d3d">Active A/B tests with current confidence levels and projected lift. Only surface tests within 48 hours of decision point.</div></div></div>
+        </div>
+      </div>
+      <div id="tab-aw-chart" class="tab-panel">
+        <h3 id="t-s8-c-h">Chart Builder</h3>
+        <p id="t-s8-c-p">Amplitude's Chart Builder gives you an event-driven query interface without SQL. Select a chart type, define your metric, apply filters and breakdowns, then visualize.</p>
+        <div class="callout note"><span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span><div class="callout-body"><div class="callout-title" id="t-s8-c-note-t">Chart Types Available</div><p id="t-s8-c-note-b"><strong style="color:var(--ink)">Event Segmentation</strong> — trend any event over time. <strong style="color:var(--ink)">Funnel Analysis</strong> — multi-step conversion. <strong style="color:var(--ink)">Retention Analysis</strong> — cohort retention curves. <strong style="color:var(--ink)">User Sessions</strong> — session frequency distribution. <strong style="color:var(--ink)">Pathfinder</strong> — open-ended user flow exploration.</p></div></div>
+        <pre><div class="pre-header"><span class="pre-lang">Amplitude Charts API</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div><code><span class="cm"># Fetch a saved chart via REST API</span>
+<span class="fn">curl</span> <span class="op">-u</span> <span class="str">"API_KEY:SECRET_KEY"</span> \
+  <span class="str">'https://amplitude.com/api/3/chart/CHART_ID/query'</span> \
+  <span class="op">-G</span> <span class="op">--data-urlencode</span> <span class="str">'start=20250101'</span> \
+       <span class="op">--data-urlencode</span> <span class="str">'end=20250131'</span></code></pre>
+      </div>
+      <div id="tab-aw-cohort" class="tab-panel">
+        <h3 id="t-s8-co-h">Behavioral Cohorts</h3>
+        <p id="t-s8-co-p">Cohorts are saved groups of users who share a behavioral characteristic. They are Amplitude's most powerful analytical primitive — enabling segment comparison across every other chart type.</p>
+        <p id="t-s8-co-p2">Example cohort definitions:</p>
+        <ul class="checklist good">
+          <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s8-coh1">Users who performed "Onboarding Completed" within 24 hours of "Account Created"</span></li>
+          <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s8-coh2">Users on the "Pro" plan who have NOT performed "Feature X Used" in the last 30 days (expansion candidates)</span></li>
+          <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s8-coh3">Users who performed 10+ "Core Action" events in their first week (power users)</span></li>
+        </ul>
+      </div>
+      <div id="tab-aw-path" class="tab-panel">
+        <h3 id="t-s8-p-h">Pathfinder</h3>
+        <p id="t-s8-p-p">Unlike funnels (which test a predetermined sequence), Pathfinder reveals what users actually do — the open-ended journeys they take through your product.</p>
+        <div class="callout example"><span class="callout-icon"><i class="fa-solid fa-diamond"></i></span><div class="callout-body"><div class="callout-title" id="t-s8-path-t">Key Insight Pattern</div><p id="t-s8-path-b">Pathfinder frequently surfaces "unexpected activation paths" — feature sequences that predict high retention but were never intentionally designed into onboarding. These are your hidden aha-moment signals.</p></div></div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(7);return false;"><span class="npb-label" id="t-prev-label-8">Previous</span><span class="npb-title" id="t-prev-title-8">&larr; Use Cases</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(9);return false;"><span class="npb-label" id="t-next-label-8">Next</span><span class="npb-title" id="t-next-title-8">Step-by-Step Guide &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 9 — STEP-BY-STEP GUIDE
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-9">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-9">Home</span><span class="sep">/</span><span id="t-bc-9">Step-by-Step Guide</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-list-check"></i>&nbsp; <span id="t-s9-badge">Chapter 09</span></div>
+      <h1 class="display-md" id="t-s9-title">Step-by-Step Usage Guide</h1>
+      <p class="body-lg" id="t-s9-subtitle">From zero to your first actionable insight in five implementation phases.</p>
+    </div>
+
+    <h2 id="t-s9-h1">Phase 1 — Instrument</h2>
+    <p id="t-s9-p1">Install the Amplitude SDK and configure it for your environment. For web applications, add the browser SDK via npm or CDN.</p>
+    <pre><div class="pre-header"><span class="pre-lang">bash — npm install</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div><code><span class="cm"># Install via npm</span>
+<span class="fn">npm</span> install @amplitude/analytics-browser
+
+<span class="cm"># Or via CDN (index.html)</span>
+<span class="op">&lt;</span><span class="kw">script</span> <span class="fn">src</span>=<span class="str">"https://cdn.amplitude.com/libs/analytics-browser-2.x.x-min.js"</span><span class="op">&gt;&lt;/</span><span class="kw">script</span><span class="op">&gt;</span></code></pre>
+
+    <h2 id="t-s9-h2">Phase 2 — Define Taxonomy</h2>
+    <p id="t-s9-p2">Before writing a single line of tracking code, define your event taxonomy. This is the single most important step. A well-designed taxonomy takes 2 days and saves 2 years of confusion.</p>
+    <div class="callout note"><span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span><div class="callout-body"><div class="callout-title" id="t-s9-tax-t">Taxonomy Design Rules</div><p id="t-s9-tax-b">1. Use Object-Verb names (noun first). 2. Be specific but not over-specific. 3. Define required vs. optional properties. 4. Document every event in a shared tracking plan (Amplitude Data or a spreadsheet). 5. Review and freeze the taxonomy before engineering sprint, not during.</p></div></div>
+
+    <h2 id="t-s9-h3">Phase 3 — Implement &amp; Validate</h2>
+    <p id="t-s9-p3">Instrument your events in code, then use Amplitude's Debug Mode to verify each event fires correctly with the expected properties.</p>
+    <pre><div class="pre-header"><span class="pre-lang">JavaScript — SDK Init + Event</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div><code><span class="kw">import</span> { <span class="fn">init</span>, <span class="fn">track</span>, <span class="fn">setUserId</span> } <span class="kw">from</span> <span class="str">'@amplitude/analytics-browser'</span>;
+
+<span class="cm">// Initialize with project API key</span>
+<span class="fn">init</span>(<span class="str">'AMPLITUDE_API_KEY'</span>, {
+  defaultTracking: { sessions: <span class="kw">true</span>, fileDownloads: <span class="kw">false</span> },
+  logLevel: <span class="num">0</span>, <span class="cm">// 0=none, 1=error, 2=warn, 3=verbose</span>
+});
+
+<span class="cm">// Identify user on sign-in</span>
+<span class="fn">setUserId</span>(<span class="str">'user_abc123'</span>);
+
+<span class="cm">// Track core action</span>
+<span class="fn">track</span>(<span class="str">'Dashboard Viewed'</span>, {
+  dashboard_id:   <span class="str">'dash_monthly_kpis'</span>,
+  chart_count:    <span class="num">7</span>,
+  load_time_ms:   <span class="num">342</span>,
+});</code></pre>
+
+    <h2 id="t-s9-h4">Phase 4 — Build Charts</h2>
+    <p id="t-s9-p4">With validated events flowing in, build your first three charts: a usage trend (Event Segmentation), an activation funnel (Funnel Analysis), and a retention curve (Retention Analysis). These three charts answer the most critical product questions.</p>
+
+    <h2 id="t-s9-h5">Phase 5 — Establish Cadence</h2>
+    <p id="t-s9-p5">Analytics only generates value when it's consulted. Establish a weekly data review ritual. Pin your core dashboard. Set automated alerts for anomalies (e.g., "Alert me if Day-7 retention drops below 20%"). Share findings in team channels.</p>
+
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(8);return false;"><span class="npb-label" id="t-prev-label-9">Previous</span><span class="npb-title" id="t-prev-title-9">&larr; App Walkthrough</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(10);return false;"><span class="npb-label" id="t-next-label-9">Next</span><span class="npb-title" id="t-next-title-9">Example Cases &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 10 — EXAMPLE ANALYSIS CASES
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-10">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-10">Home</span><span class="sep">/</span><span id="t-bc-10">Example Cases</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-flask"></i>&nbsp; <span id="t-s10-badge">Chapter 10</span></div>
+      <h1 class="display-md" id="t-s10-title">Example Analysis Cases</h1>
+      <p class="body-lg" id="t-s10-subtitle">Three worked examples demonstrating how to move from a question to a business decision.</p>
+    </div>
+
+    <h2 id="t-s10-h1">Case A — Diagnosing a Retention Drop</h2>
+    <p id="t-s10-p1"><strong style="color:var(--ink)">Situation:</strong> Your Day-7 retention dropped from 32% to 26% over three weeks. Engineering shipped a feature update in that period. You need to determine if the update caused the drop.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><div class="step-content"><div class="step-title" id="t-s10-a1">Create Pre/Post Cohorts</div><div class="step-desc" id="t-s10-a1d">Segment users into two cohorts: those who signed up before the update and those after. Compare their D7 retention curves side by side.</div></div></div>
+      <div class="step"><div class="step-num">02</div><div class="step-content"><div class="step-title" id="t-s10-a2">Examine Feature Adoption</div><div class="step-desc" id="t-s10-a2d">Check if users who adopted the new feature have better or worse retention than those who didn't. This reveals whether the feature is helping or hurting.</div></div></div>
+      <div class="step"><div class="step-num">03</div><div class="step-content"><div class="step-title" id="t-s10-a3">Check Funnel Drop Points</div><div class="step-desc" id="t-s10-a3d">Build a funnel from "New Feature Viewed" to "New Feature Completed." A high drop at step 2 suggests a UX friction problem introduced by the update.</div></div></div>
+    </div>
+
+    <h2 id="t-s10-h2">Case B — Finding the Aha Moment</h2>
+    <p id="t-s10-p2"><strong style="color:var(--ink)">The Classic Methodology:</strong> Facebook famously discovered that users who added 10 friends in 7 days had dramatically higher long-term retention. This "aha moment" became central to their onboarding strategy.</p>
+    <p id="t-s10-p3">To find your product's aha moment using Amplitude:</p>
+    <ul class="checklist good">
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s10-b1">Create a retained cohort: users active at Day 30 (your definition of "retained").</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s10-b2">Create an unretained cohort: users who churned before Day 30.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s10-b3">Compare the event frequency of each cohort in their first 7 days. Events dramatically overrepresented in the retained cohort are your aha moment candidates.</span></li>
+    </ul>
+
+    <h2 id="t-s10-h3">Case C — Measuring Feature Impact</h2>
+    <p id="t-s10-p4">After shipping a new feature, don't wait for intuition to validate it. Build a before/after comparison using Amplitude Experiment or a manual cohort split.</p>
+    <div class="callout example"><span class="callout-icon"><i class="fa-solid fa-flask"></i></span><div class="callout-body"><div class="callout-title" id="t-s10-c-t">Measurement Checklist</div><p id="t-s10-c-b">1. Define success metric before launch. 2. Set a minimum sample size (≥ 1,000 per group). 3. Run for at least one full business cycle (7–14 days). 4. Check for novelty effect: does engagement drop back after week 1? 5. Segment results by user cohort — aggregate numbers can hide important group differences.</p></div></div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(9);return false;"><span class="npb-label" id="t-prev-label-10">Previous</span><span class="npb-title" id="t-prev-title-10">&larr; Step-by-Step Guide</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(11);return false;"><span class="npb-label" id="t-next-label-10">Next</span><span class="npb-title" id="t-next-title-10">Data Interpretation &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 11 — DATA INTERPRETATION
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-11">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-11">Home</span><span class="sep">/</span><span id="t-bc-11">Data Interpretation</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-magnifying-glass-chart"></i>&nbsp; <span id="t-s11-badge">Chapter 11</span></div>
+      <h1 class="display-md" id="t-s11-title">Data Interpretation</h1>
+      <p class="body-lg" id="t-s11-subtitle">Reading charts correctly, avoiding common traps, and converting data into actionable decisions.</p>
+    </div>
+
+    <h2 id="t-s11-h1">The Three Interpretation Modes</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-eye"></i></div>
+        <div class="card-title" id="t-s11-c1-t">Descriptive</div>
+        <div class="card-body" id="t-s11-c1-b">What happened? Trend lines, event counts, funnel rates. Use to understand current state and identify where to look deeper.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-question"></i></div>
+        <div class="card-title" id="t-s11-c2-t">Diagnostic</div>
+        <div class="card-body" id="t-s11-c2-b">Why did it happen? Segmentation, cohort comparison, path analysis. Use to identify root causes behind trends.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
+        <div class="card-title" id="t-s11-c3-t">Prescriptive</div>
+        <div class="card-body" id="t-s11-c3-b">What should we do? Combining diagnostic insight with product judgment to generate and prioritize hypotheses for improvement.</div>
+      </div>
+    </div>
+
+    <h2 id="t-s11-h2">Common Misinterpretations</h2>
+    <ul class="checklist bad">
+      <li><div class="ci"><i class="fa-solid fa-xmark" style="font-size:7px"></i></div><span id="t-s11-err1">Confusing correlation with causation: two metrics trending together doesn't mean one drives the other.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-xmark" style="font-size:7px"></i></div><span id="t-s11-err2">Survivorship bias in retention curves: the users who reach Day 30 are self-selected — they're already your best users.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-xmark" style="font-size:7px"></i></div><span id="t-s11-err3">Over-indexing on averages: mean session length can be dragged by outlier power users. Always check the median and distribution.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-xmark" style="font-size:7px"></i></div><span id="t-s11-err4">Drawing conclusions from insufficient sample sizes: with fewer than 100 users per segment, results are noise, not signal.</span></li>
+    </ul>
+
+    <h2 id="t-s11-h3">The Insight-to-Action Framework</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><div class="step-content"><div class="step-title" id="t-s11-f1">State the Observation</div><div class="step-desc" id="t-s11-f1d">"Day-7 retention for users acquired via paid social is 14%, vs. 31% for organic."</div></div></div>
+      <div class="step"><div class="step-num">02</div><div class="step-content"><div class="step-title" id="t-s11-f2">Form a Hypothesis</div><div class="step-desc" id="t-s11-f2d">"Paid social users may have different expectations or less intent. Their onboarding experience may need to be reframed."</div></div></div>
+      <div class="step"><div class="step-num">03</div><div class="step-content"><div class="step-title" id="t-s11-f3">Design an Experiment</div><div class="step-desc" id="t-s11-f3d">A/B test a tailored onboarding flow for paid social cohort vs. current universal flow. Success metric: Day-7 retention &gt; 22%.</div></div></div>
+      <div class="step"><div class="step-num">04</div><div class="step-content"><div class="step-title" id="t-s11-f4">Act and Measure</div><div class="step-desc" id="t-s11-f4d">Ship the winning variant, monitor for regression, and document learnings in your team's playbook.</div></div></div>
+    </div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(10);return false;"><span class="npb-label" id="t-prev-label-11">Previous</span><span class="npb-title" id="t-prev-title-11">&larr; Example Cases</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(12);return false;"><span class="npb-label" id="t-next-label-11">Next</span><span class="npb-title" id="t-next-title-11">Best Practices &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 12 — BEST PRACTICES
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-12">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-12">Home</span><span class="sep">/</span><span id="t-bc-12">Best Practices</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-shield-halved"></i>&nbsp; <span id="t-s12-badge">Chapter 12</span></div>
+      <h1 class="display-md" id="t-s12-title">Best Practices</h1>
+      <p class="body-lg" id="t-s12-subtitle">Standards that distinguish professional analytics implementations from brittle, unmaintainable tracking setups.</p>
+    </div>
+
+    <h2 id="t-s12-h1">Event Naming Standards</h2>
+    <div class="card-grid-2">
+      <div class="callout success"><span class="callout-icon"><i class="fa-solid fa-check"></i></span><div class="callout-body"><div class="callout-title" id="t-s12-good-t">Do This</div><p id="t-s12-good-b">"Report Exported", "Onboarding Completed", "Plan Upgraded", "Search Performed"</p></div></div>
+      <div class="callout warn"><span class="callout-icon"><i class="fa-solid fa-xmark"></i></span><div class="callout-body"><div class="callout-title" id="t-s12-bad-t">Avoid This</div><p id="t-s12-bad-b">"click", "button_press_3", "export", "did_thing", "REPORT EXPORTED v2"</p></div></div>
+    </div>
+
+    <h2 id="t-s12-h2">Data Governance Checklist</h2>
+    <ul class="checklist good">
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s12-g1">Maintain a shared tracking plan (Amplitude Data or spreadsheet) as the single source of truth for all events and properties.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s12-g2">Require product owner sign-off before any new event is added to the taxonomy.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s12-g3">Audit the event list quarterly. Deprecate events that haven't been used in charts for 90+ days.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s12-g4">Exclude internal team members from all analysis. Tag them with <code>is_internal: true</code> and apply this filter globally.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s12-g5">Never track personally identifiable information (PII) in event or user properties. Amplitude is for behavioral, not personal, data.</span></li>
+    </ul>
+
+    <h2 id="t-s12-h3">Privacy &amp; Compliance</h2>
+    <p id="t-s12-p3">Amplitude provides GDPR, CCPA, and HIPAA compliance tooling. Key implementation requirements:</p>
+    <pre><div class="pre-header"><span class="pre-lang">JavaScript — GDPR Consent Pattern</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div><code><span class="kw">import</span> { <span class="fn">init</span>, <span class="fn">setOptOut</span> } <span class="kw">from</span> <span class="str">'@amplitude/analytics-browser'</span>;
+
+<span class="cm">// Initialize — default disabled until consent granted</span>
+<span class="fn">init</span>(<span class="str">'API_KEY'</span>, { optOut: <span class="kw">true</span> });
+
+<span class="cm">// Enable tracking only after user consents</span>
+<span class="kw">function</span> <span class="fn">onConsentGranted</span>() {
+  <span class="fn">setOptOut</span>(<span class="kw">false</span>);
+}
+
+<span class="cm">// Disable and delete on opt-out / deletion request</span>
+<span class="kw">function</span> <span class="fn">onConsentRevoked</span>() {
+  <span class="fn">setOptOut</span>(<span class="kw">true</span>);
+  <span class="cm">// Call Amplitude Deletion API for GDPR erasure</span>
+}</code></pre>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(11);return false;"><span class="npb-label" id="t-prev-label-12">Previous</span><span class="npb-title" id="t-prev-title-12">&larr; Data Interpretation</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(13);return false;"><span class="npb-label" id="t-next-label-12">Next</span><span class="npb-title" id="t-next-title-12">Advanced Tips &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 13 — ADVANCED TIPS
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-13">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-13">Home</span><span class="sep">/</span><span id="t-bc-13">Advanced Tips</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-bolt"></i>&nbsp; <span id="t-s13-badge">Chapter 13</span></div>
+      <h1 class="display-md" id="t-s13-title">Advanced Tips</h1>
+      <p class="body-lg" id="t-s13-subtitle">Power-user techniques for analysts who have mastered the fundamentals.</p>
+    </div>
+
+    <h2 id="t-s13-h1">Predictive Cohorts</h2>
+    <p id="t-s13-p1">Amplitude's machine-learning layer can predict which users are likely to convert, churn, or reach a milestone based on their behavioral patterns — before the event occurs. This enables proactive intervention rather than retrospective analysis.</p>
+    <div class="chips">
+      <span class="chip accent"><i class="fa-solid fa-brain"></i> Churn Risk</span>
+      <span class="chip accent"><i class="fa-solid fa-brain"></i> Conversion Likelihood</span>
+      <span class="chip accent"><i class="fa-solid fa-brain"></i> LTV Prediction</span>
+      <span class="chip accent"><i class="fa-solid fa-brain"></i> Upgrade Propensity</span>
+    </div>
+
+    <h2 id="t-s13-h2">Custom SQL Access</h2>
+    <p id="t-s13-p2">Amplitude Data (formerly Govern) provides direct SQL access to your raw event tables via Snowflake. This unlocks analysis patterns not possible in the UI — complex joins, percentile calculations, and custom attribution modeling.</p>
+    <pre><div class="pre-header"><span class="pre-lang">SQL — Amplitude Data (Snowflake)</span><button class="copy-btn" onclick="copyCode(this)"><i class="fa-solid fa-copy"></i> Copy</button></div><code><span class="cm">-- Users who performed "Aha Moment" within 7 days of signup</span>
+<span class="kw">WITH</span> <span class="fn">signups</span> <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> user_id, <span class="fn">MIN</span>(event_time) <span class="kw">AS</span> signup_time
+  <span class="kw">FROM</span>   <span class="fn">EVENTS_2025</span>
+  <span class="kw">WHERE</span>  event_type <span class="op">=</span> <span class="str">'Account Created'</span>
+  <span class="kw">GROUP</span>  <span class="kw">BY</span> <span class="num">1</span>
+),
+<span class="fn">aha</span> <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> user_id, <span class="fn">MIN</span>(event_time) <span class="kw">AS</span> aha_time
+  <span class="kw">FROM</span>   <span class="fn">EVENTS_2025</span>
+  <span class="kw">WHERE</span>  event_type <span class="op">=</span> <span class="str">'Core Action Completed'</span>
+  <span class="kw">GROUP</span>  <span class="kw">BY</span> <span class="num">1</span>
+)
+<span class="kw">SELECT</span>
+  <span class="fn">DATEDIFF</span>(<span class="str">'day'</span>, s.signup_time, a.aha_time) <span class="kw">AS</span> days_to_aha,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.user_id) <span class="kw">AS</span> users
+<span class="kw">FROM</span>   <span class="fn">signups</span> s
+<span class="kw">JOIN</span>   <span class="fn">aha</span>     a <span class="kw">ON</span> s.user_id <span class="op">=</span> a.user_id
+                <span class="kw">AND</span> a.aha_time <span class="op">&lt;=</span> <span class="fn">DATEADD</span>(<span class="str">'day'</span>, <span class="num">7</span>, s.signup_time)
+<span class="kw">GROUP</span>  <span class="kw">BY</span> <span class="num">1</span>
+<span class="kw">ORDER</span>  <span class="kw">BY</span> <span class="num">1</span>;</code></pre>
+
+    <h2 id="t-s13-h3">Custom Formula Metrics</h2>
+    <p id="t-s13-p3">Amplitude's Formula chart type lets you define custom calculations over event data. Common use cases include ratio metrics, rates, and composite scores:</p>
+    <div class="card-grid">
+      <div class="card"><div class="card-icon"><i class="fa-solid fa-percent"></i></div><div class="card-title" id="t-s13-f1-t">Activation Rate</div><div class="card-body"><code>UNIQUES("Onboarding Completed") / UNIQUES("Account Created")</code></div></div>
+      <div class="card"><div class="card-icon"><i class="fa-solid fa-calculator"></i></div><div class="card-title" id="t-s13-f2-t">Events per Active User</div><div class="card-body"><code>TOTALS("Core Action") / UNIQUES("Session Start")</code></div></div>
+    </div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(12);return false;"><span class="npb-label" id="t-prev-label-13">Previous</span><span class="npb-title" id="t-prev-title-13">&larr; Best Practices</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(14);return false;"><span class="npb-label" id="t-next-label-13">Next</span><span class="npb-title" id="t-next-title-13">FAQ &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 14 — FAQ
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-14">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-14">Home</span><span class="sep">/</span><span id="t-bc-14">FAQ</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-circle-question"></i>&nbsp; <span id="t-s14-badge">Chapter 14</span></div>
+      <h1 class="display-md" id="t-s14-title">Frequently Asked Questions</h1>
+      <p class="body-lg" id="t-s14-subtitle">Answers to the most common questions from product teams getting started with Amplitude.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq1-q">How is Amplitude different from Google Analytics?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq1-a">Google Analytics is a marketing analytics tool that tracks anonymous sessions and page views. It answers "how much traffic did we get?" Amplitude is a product analytics tool that tracks identified users and their behavioral patterns inside your application. It answers "how do users actually use our product, and which behaviors predict retention?" The tools serve fundamentally different analytical purposes and should ideally be used together.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq2-q">What is the minimum sample size for a reliable funnel analysis?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq2-a">For directional insight, 200+ users entering the funnel top is a reasonable floor. For a statistically confident conclusion that holds across segment splits, aim for 1,000+ per segment. Below 100 users, treat results as hypothesis-generating only — not decision-ready. Always run significance tests when comparing two funnel variants.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq3-q">Does Amplitude handle cross-device user journeys?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq3-a">Yes. Amplitude's identity resolution stitches together device IDs using a deterministic graph. When a user logs in on a new device and you call setUserId(), all historical events from that device are merged with the identified profile. This means a user's pre-login web session can be connected to their post-login mobile usage into a single continuous journey.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq4-q">How long does Amplitude retain raw event data?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq4-a">Data retention depends on your plan. The Starter plan retains data for 12 months. Growth and Enterprise plans offer configurable retention from 12 months up to unlimited. Amplitude also offers a raw data export feature so you can archive events to your own data warehouse (S3, GCS, Snowflake) for indefinite retention.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq5-q">What is a good Day-30 retention rate?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq5-a">Benchmarks vary significantly by industry. Consumer social apps: 20–40%. B2B SaaS tools: 25–50%. E-commerce: 10–30%. The most useful comparison is against your own historical baseline and against direct competitors — not generic industry averages. What matters more than the absolute number is the trend over time and whether your aha-moment interventions are moving the curve.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq6-q">Can I import historical data into Amplitude?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq6-a">Yes, via the Amplitude Batch Event Upload API. You can import historical events in JSON format, maintaining original timestamps, so your retention and funnel analyses start from the correct date of each event — not the import date. There are rate limits and batch size constraints, but importing several years of historical data is standard practice during onboarding.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq7-q">How does Amplitude handle GDPR deletion requests?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq7-a">Amplitude provides a Privacy API that accepts deletion requests by user ID or device ID. Upon receiving a request, Amplitude removes the user's data from active storage within 30 days and removes it from backups within 90 days. Events are deleted but aggregate chart results computed before deletion are not retroactively adjusted — a limitation to communicate to your data protection officer.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)"><span id="t-faq8-q">What is the Amplitude pricing model?</span><i class="fa-solid fa-chevron-down faq-icon"></i></button>
+        <div class="faq-answer"><div class="faq-answer-inner" id="t-faq8-a">Amplitude prices primarily on Monthly Tracked Users (MTU) — the number of unique users who triggered at least one event in a given month. The Starter plan is free up to 50,000 MTUs. Growth and Enterprise plans scale with MTU count and add features like Experiment, Recommend, and Amplitude Data. Custom contracts are available for enterprise volumes exceeding several million MTUs.</div></div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(13);return false;"><span class="npb-label" id="t-prev-label-14">Previous</span><span class="npb-title" id="t-prev-title-14">&larr; Advanced Tips</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(15);return false;"><span class="npb-label" id="t-next-label-14">Next</span><span class="npb-title" id="t-next-title-14">Technical Notes &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 15 — TECHNICAL NOTES
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-15">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-15">Home</span><span class="sep">/</span><span id="t-bc-15">Technical Notes</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-code"></i>&nbsp; <span id="t-s15-badge">Chapter 15</span></div>
+      <h1 class="display-md" id="t-s15-title">Technical Notes</h1>
+      <p class="body-lg" id="t-s15-subtitle">SDK versions, API constraints, performance considerations, and integration references.</p>
+    </div>
+
+    <h2 id="t-s15-h1">SDK Reference</h2>
+    <table class="data-table">
+      <thead><tr><th id="t-s15-th1">Platform</th><th id="t-s15-th2">SDK</th><th id="t-s15-th3">Version</th><th id="t-s15-th4">Size</th></tr></thead>
+      <tbody>
+        <tr><td>Browser</td><td><code>@amplitude/analytics-browser</code></td><td><span class="tag sunset">2.x</span></td><td>~33 kB gzip</td></tr>
+        <tr><td>Node.js</td><td><code>@amplitude/analytics-node</code></td><td><span class="tag sunset">1.x</span></td><td>~18 kB gzip</td></tr>
+        <tr><td>iOS</td><td>Amplitude-Swift</td><td><span class="tag breeze">1.x</span></td><td>~240 kB</td></tr>
+        <tr><td>Android</td><td>Amplitude-Kotlin</td><td><span class="tag breeze">1.x</span></td><td>~340 kB</td></tr>
+        <tr><td>React Native</td><td><code>@amplitude/analytics-react-native</code></td><td><span class="tag twilight">1.x</span></td><td>~45 kB gzip</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="t-s15-h2">API Rate Limits</h2>
+    <table class="data-table">
+      <thead><tr><th id="t-s15-h21">Endpoint</th><th id="t-s15-h22">Rate Limit</th><th id="t-s15-h23">Batch Size</th></tr></thead>
+      <tbody>
+        <tr><td>HTTP API v2 (track)</td><td>1,000 req/s per project</td><td>2,000 events/request</td></tr>
+        <tr><td>Batch Event Upload</td><td>100 req/s per project</td><td>2,000 events/request</td></tr>
+        <tr><td>Identify API</td><td>1,000 req/s</td><td>2,000 users/request</td></tr>
+        <tr><td>Dashboard REST API</td><td>60 req/min per credential</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="t-s15-h3">Performance Considerations</h2>
+    <div class="callout note"><span class="callout-icon"><i class="fa-solid fa-circle-info"></i></span><div class="callout-body"><div class="callout-title" id="t-s15-perf-t">SDK Performance Notes</div><p id="t-s15-perf-b">The browser SDK batches events and flushes them asynchronously every 30 seconds or when 30 events accumulate, whichever comes first. It does not block the main thread. On slow connections, events are stored in localStorage and retried on next page load. The SDK adds approximately 1–2 ms to page load time with async loading.</p></div></div>
+    <div class="nav-btns">
+      <a class="nav-page-btn" href="#" onclick="navigate(14);return false;"><span class="npb-label" id="t-prev-label-15">Previous</span><span class="npb-title" id="t-prev-title-15">&larr; FAQ</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(16);return false;"><span class="npb-label" id="t-next-label-15">Next</span><span class="npb-title" id="t-next-title-15">Conclusion &rarr;</span></a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION 16 — CONCLUSION
+  ══════════════════════════════════════ -->
+  <div class="section" id="sec-16">
+    <div class="breadcrumb"><span class="link" onclick="navigate(0)" id="t-bc-home-16">Home</span><span class="sep">/</span><span id="t-bc-16">Conclusion</span></div>
+    <div class="section-header">
+      <div class="page-badge"><i class="fa-solid fa-flag-checkered"></i>&nbsp; <span id="t-s16-badge">Chapter 16</span></div>
+      <h1 class="display-md" id="t-s16-title">Conclusion</h1>
+      <p class="body-lg" id="t-s16-subtitle">The path from data collection to genuine product intelligence is iterative, disciplined, and deeply worth the investment.</p>
+    </div>
+
+    <h2 id="t-s16-h1">Summary</h2>
+    <p id="t-s16-p1">Amplitude Analytics is not a tool you install once and forget. It is a continuous intelligence infrastructure that only becomes more valuable as your event taxonomy matures, your team's analytical literacy deepens, and your product generates more behavioral signal.</p>
+    <p id="t-s16-p2">The teams that extract the most value from Amplitude share a common trait: they treat data as a first-class discipline with dedicated ownership, clear taxonomy standards, and a regular cadence of review and action.</p>
+
+    <h2 id="t-s16-h2">Your Next Steps</h2>
+    <ul class="checklist good">
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s16-n1">Define your North Star Metric — the single number that best reflects your product's value delivery to users.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s16-n2">Design your tracking taxonomy before writing code. Block out 2 days, involve product, engineering, and data stakeholders.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s16-n3">Instrument your top 20 events first. Avoid the trap of tracking everything from day one.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s16-n4">Build your first three charts: activation funnel, Day-7 retention, and your core feature adoption trend.</span></li>
+      <li><div class="ci"><i class="fa-solid fa-check" style="font-size:7px"></i></div><span id="t-s16-n5">Establish a weekly data review ritual. 30 minutes. Same time. Decision-oriented, not report-oriented.</span></li>
+    </ul>
+
+    <div style="margin-top:var(--sp-3xl); padding: var(--sp-3xl); background: var(--canvas-card); border: 1px solid var(--hairline); border-radius: var(--r-sm); text-align: center;">
+      <span class="eyebrow" id="t-s16-cta-eyebrow">Begin Your Analysis</span>
+      <h2 class="display-sm" id="t-s16-cta-title" style="border: none; padding: 0; margin: var(--sp-md) 0 var(--sp-lg)">Start with the signal.</h2>
+      <p id="t-s16-cta-body" style="max-width: 420px; margin: 0 auto var(--sp-xl);">The data is already there — in every click, every scroll, every moment of hesitation. Amplitude gives you the instrument to hear it.</p>
+      <div style="display:flex; gap:var(--sp-md); justify-content:center; flex-wrap:wrap">
+        <button class="btn-primary" onclick="navigate(1)"><i class="fa-solid fa-book-open"></i> <span id="t-s16-btn1">Read from Start</span></button>
+        <button class="btn-outline" onclick="navigate(0)"><i class="fa-solid fa-house"></i> <span id="t-s16-btn2">Back to Home</span></button>
+      </div>
+    </div>
+    <div class="nav-btns" style="border-top: none; margin-top: var(--sp-xl);">
+      <a class="nav-page-btn" href="#" onclick="navigate(15);return false;"><span class="npb-label" id="t-prev-label-16">Previous</span><span class="npb-title" id="t-prev-title-16">&larr; Technical Notes</span></a>
+      <a class="nav-page-btn next" href="#" onclick="navigate(0);return false;"><span class="npb-label" id="t-next-label-16">Done</span><span class="npb-title" id="t-next-title-16">Return to Home &rarr;</span></a>
+    </div>
+  </div>
+
+  </div><!-- /#content -->
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-copy" id="t-footer-copy">&copy; 2025 Amplitude Guide. Educational reference. Not affiliated with Amplitude, Inc.</span>
+    <div class="footer-links">
+      <a href="#" onclick="navigate(0);return false;" id="t-footer-home">Home</a>
+      <a href="#" onclick="navigate(1);return false;" id="t-footer-start">Get Started</a>
+      <a href="#" onclick="navigate(14);return false;" id="t-footer-faq">FAQ</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════════════════ */
+const T = {
+  en: {
+    nav: ['Home','Introduction','What is Amplitude?','Core Concepts','Frequency & Signal','Mathematical Basis','Visualization','Real Use Cases','App Walkthrough','Step-by-Step Guide','Example Cases','Data Interpretation','Best Practices','Advanced Tips','FAQ','Technical Notes','Conclusion'],
+    navGroups: ['Getting Started','Fundamentals','Analysis','Practice','Reference'],
+    navGroupRanges: [[0,2],[3,5],[6,8],[9,11],[12,16]],
+    search_ph: 'Search sections…',
+    'theme-light-tip': 'Switch to light mode',
+    'theme-dark-tip': 'Switch to dark mode',
+    't-home-eyebrow': 'Signal Intelligence Platform',
+    't-home-title': 'Understand every<br/>user action.',
+    't-home-subtitle': 'A complete technical reference for product teams building data-informed digital products with Amplitude Analytics.',
+    't-home-cta1': 'Start Reading',
+    't-home-cta2': 'View Charts',
+    't-home-m1': 'Chapters',
+    't-home-m2': 'Code Examples',
+    't-home-m3': 'Bilingual',
+    't-home-m4': 'Edition',
+    't-home-explore-label': 'Topics Covered',
+    't-home-card1-title': 'Signal & Frequency',
+    't-home-card1-body': 'Understand user behavior as measurable signals with amplitude, frequency, and noise concepts.',
+    't-home-card2-title': 'Funnels & Retention',
+    't-home-card2-body': 'Track conversion sequences and cohort retention with interactive visualizations.',
+    't-home-card3-title': 'SDK Integration',
+    't-home-card3-body': 'Step-by-step implementation guide with real code examples for browser and mobile.',
+    't-home-next-label': 'Next',
+    't-home-next-title': 'Introduction →',
+    't-copy': 'Copy',
+    't-s1-badge': 'Chapter 01',
+    't-s1-title': 'Introduction to Amplitude Analytics',
+    't-s1-subtitle': 'What product analytics is, why it matters, and how Amplitude became the industry standard.',
+    't-s1-h1': 'What is Product Analytics?',
+    't-s1-h2': 'The Event — Core Building Block',
+    't-s1-h3': 'The Analytics Improvement Cycle',
+    't-s1-h4': 'Tool Landscape Comparison',
+    't-s2-badge': 'Chapter 02',
+    't-s2-title': 'What is Amplitude?',
+    't-s4-badge': 'Chapter 04',
+    't-s4-title': 'Frequency & Signal',
+    't-s4-h2': 'Interactive Signal Visualization',
+    't-s4-wave-title': 'Behavioral Signal Waveform',
+    't-s4-wave-sub': 'A·sin(2πft) — adjust parameters to model engagement patterns',
+    't-s5-badge': 'Chapter 05',
+    't-s5-title': 'Mathematical Foundations',
+    't-s6-badge': 'Chapter 06',
+    't-s6-title': 'Charts & Visualization',
+    't-s6-h1': 'Funnel Analysis',
+    't-s6-h2': 'Retention Cohort Heatmap',
+    't-s6-h3': 'Event Frequency Over Time',
+    't-s6-f-title': 'E-commerce Purchase Funnel',
+    't-s6-f-sub': '14-day window · All users · Jan 2025',
+    't-s6-f-badge': '4,200 users',
+    't-s6-r-title': 'Cohort Retention — Q1 2025',
+    't-s6-r-sub': 'New user cohorts · Return rate by interval',
+    't-s7-badge': 'Chapter 07',
+    't-s7-title': 'Real Use Cases',
+    't-footer-copy': '© 2025 Amplitude Guide. Educational reference. Not affiliated with Amplitude, Inc.',
+    't-footer-home': 'Home',
+    't-footer-start': 'Get Started',
+    't-footer-faq': 'FAQ',
+    'funnel-steps': [
+      {label: 'Product View',  pct: 100, color: '#ff7a17'},
+      {label: 'Add to Cart',   pct: 64,  color: '#c4b5fd'},
+      {label: 'Checkout Start',pct: 41,  color: '#a0c3ec'},
+      {label: 'Payment',       pct: 22,  color: '#ffc285'},
+    ],
+    'retention-header': ['Cohort','Day 1','Day 7','Day 14','Day 30'],
+    'retention-rows': [
+      ['Jan W1','74%','48%','33%','21%'],
+      ['Jan W2','71%','45%','30%','18%'],
+      ['Feb W1','77%','53%','39%','27%'],
+      ['Feb W2','73%','50%','36%','24%'],
+    ],
+    'retention-classes': [
+      ['hm-label','hm-high','hm-mid','hm-mid','hm-low'],
+      ['hm-label','hm-high','hm-mid','hm-low','hm-low'],
+      ['hm-label','hm-high','hm-high','hm-mid','hm-mid'],
+      ['hm-label','hm-high','hm-mid','hm-mid','hm-low'],
+    ],
+    't-faq1-q': 'How is Amplitude different from Google Analytics?',
+    't-faq2-q': 'What is the minimum sample size for a reliable funnel analysis?',
+    't-faq3-q': 'Does Amplitude handle cross-device user journeys?',
+    't-faq4-q': 'How long does Amplitude retain raw event data?',
+    't-faq5-q': 'What is a good Day-30 retention rate?',
+    't-faq6-q': 'Can I import historical data into Amplitude?',
+    't-faq7-q': 'How does Amplitude handle GDPR deletion requests?',
+    't-faq8-q': 'What is the Amplitude pricing model?',
+    't-s16-btn1': 'Read from Start',
+    't-s16-btn2': 'Back to Home',
+  },
+  ar: {
+    nav: ['الرئيسية','مقدمة','ما هي أمبليتيود؟','المفاهيم الأساسية','التردد والإشارة','الأسس الرياضية','الرسوم البيانية','حالات الاستخدام','جولة في التطبيق','دليل خطوة بخطوة','أمثلة تحليلية','تفسير البيانات','أفضل الممارسات','نصائح متقدمة','الأسئلة الشائعة','ملاحظات تقنية','الخاتمة'],
+    navGroups: ['البداية','الأساسيات','التحليل','التطبيق','المرجع'],
+    navGroupRanges: [[0,2],[3,5],[6,8],[9,11],[12,16]],
+    search_ph: 'بحث في الأقسام…',
+    't-home-eyebrow': 'منصة ذكاء الإشارات',
+    't-home-title': 'افهم كل<br/>إجراء للمستخدم.',
+    't-home-subtitle': 'مرجع تقني شامل لفرق المنتج التي تبني منتجات رقمية مدفوعة بالبيانات مع Amplitude Analytics.',
+    't-home-cta1': 'ابدأ القراءة',
+    't-home-cta2': 'عرض الرسوم البيانية',
+    't-home-m1': 'فصلاً',
+    't-home-m2': 'مثال برمجي',
+    't-home-m3': 'ثنائي اللغة',
+    't-home-m4': 'إصدار',
+    't-home-explore-label': 'المحاور الرئيسية',
+    't-home-card1-title': 'الإشارة والتردد',
+    't-home-card1-body': 'افهم سلوك المستخدم كإشارات قابلة للقياس بمفاهيم السعة والتردد والضوضاء.',
+    't-home-card2-title': 'القمع والاحتفاظ',
+    't-home-card2-body': 'تتبع تسلسلات التحويل واحتفاظ المجموعات بتصورات تفاعلية.',
+    't-home-card3-title': 'تكامل SDK',
+    't-home-card3-body': 'دليل تطبيق خطوة بخطوة مع أمثلة كود حقيقية للمتصفح والجوال.',
+    't-home-next-label': 'التالي',
+    't-home-next-title': 'المقدمة ←',
+    't-copy': 'نسخ',
+    't-s1-badge': 'الفصل 01',
+    't-s1-title': 'مقدمة إلى Amplitude Analytics',
+    't-s1-subtitle': 'ما هو تحليل المنتج، لماذا يهم، وكيف أصبحت Amplitude المعيار الصناعي.',
+    't-s1-h1': 'ما هو تحليل المنتج؟',
+    't-s1-h2': 'الحدث — اللبنة الأساسية',
+    't-s1-h3': 'دورة التحسين التحليلي',
+    't-s1-h4': 'مقارنة أدوات التحليل',
+    't-s2-badge': 'الفصل 02',
+    't-s2-title': 'ما هي Amplitude؟',
+    't-s4-badge': 'الفصل 04',
+    't-s4-title': 'التردد والإشارة',
+    't-s4-h2': 'تصور الإشارة التفاعلي',
+    't-s4-wave-title': 'شكل موجة السلوك',
+    't-s4-wave-sub': 'A·sin(2πft) — عدّل المعاملات لنمذجة أنماط التفاعل',
+    't-s5-badge': 'الفصل 05',
+    't-s5-title': 'الأسس الرياضية',
+    't-s6-badge': 'الفصل 06',
+    't-s6-title': 'الرسوم البيانية والتصور',
+    't-s6-h1': 'تحليل القمع',
+    't-s6-h2': 'خريطة حرارة احتفاظ المجموعات',
+    't-s6-h3': 'تكرار الأحداث عبر الزمن',
+    't-s6-f-title': 'قمع الشراء في التجارة الإلكترونية',
+    't-s6-f-sub': 'نافذة 14 يومًا · جميع المستخدمين · يناير 2025',
+    't-s6-f-badge': '4,200 مستخدم',
+    't-s6-r-title': 'احتفاظ المجموعات — الربع الأول 2025',
+    't-s6-r-sub': 'مجموعات المستخدمين الجدد · معدل العودة حسب الفترة',
+    't-s7-badge': 'الفصل 07',
+    't-s7-title': 'حالات الاستخدام الحقيقية',
+    't-footer-copy': '© 2025 دليل Amplitude. مرجع تعليمي. غير مرتبط بشركة Amplitude, Inc.',
+    't-footer-home': 'الرئيسية',
+    't-footer-start': 'ابدأ',
+    't-footer-faq': 'الأسئلة الشائعة',
+    'funnel-steps': [
+      {label: 'عرض المنتج',    pct: 100, color: '#ff7a17'},
+      {label: 'إضافة للسلة',   pct: 64,  color: '#c4b5fd'},
+      {label: 'بدء الدفع',     pct: 41,  color: '#a0c3ec'},
+      {label: 'إتمام الدفع',   pct: 22,  color: '#ffc285'},
+    ],
+    'retention-header': ['المجموعة','اليوم 1','اليوم 7','اليوم 14','اليوم 30'],
+    'retention-rows': [
+      ['يناير أ1','74%','48%','33%','21%'],
+      ['يناير أ2','71%','45%','30%','18%'],
+      ['فبراير أ1','77%','53%','39%','27%'],
+      ['فبراير أ2','73%','50%','36%','24%'],
+    ],
+    'retention-classes': [
+      ['hm-label','hm-high','hm-mid','hm-mid','hm-low'],
+      ['hm-label','hm-high','hm-mid','hm-low','hm-low'],
+      ['hm-label','hm-high','hm-high','hm-mid','hm-mid'],
+      ['hm-label','hm-high','hm-mid','hm-mid','hm-low'],
+    ],
+    't-faq1-q': 'كيف تختلف Amplitude عن Google Analytics؟',
+    't-faq2-q': 'ما الحد الأدنى من العينة لتحليل قمع موثوق؟',
+    't-faq3-q': 'هل تتعامل Amplitude مع رحلات المستخدم عبر الأجهزة؟',
+    't-faq4-q': 'كم تحتفظ Amplitude ببيانات الأحداث الخام؟',
+    't-faq5-q': 'ما هو معدل الاحتفاظ الجيد لليوم 30؟',
+    't-faq6-q': 'هل يمكنني استيراد البيانات التاريخية إلى Amplitude؟',
+    't-faq7-q': 'كيف تتعامل Amplitude مع طلبات حذف GDPR؟',
+    't-faq8-q': 'ما نموذج تسعير Amplitude؟',
+    't-s16-btn1': 'اقرأ من البداية',
+    't-s16-btn2': 'العودة للرئيسية',
+  }
+};
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let lang    = localStorage.getItem('amp-lang')  || 'en';
+let theme   = localStorage.getItem('amp-theme') || 'dark';
+let section = 0;
+const TOTAL = 17;
+
+/* ═══════════════════════════════════════════════════════
+   NAV ICONS
+═══════════════════════════════════════════════════════ */
+const NAV_ICONS = [
+  'fa-house','fa-book-open','fa-chart-line','fa-cubes','fa-wave-square',
+  'fa-calculator','fa-chart-bar','fa-briefcase','fa-compass','fa-list-check',
+  'fa-flask','fa-magnifying-glass-chart','fa-shield-halved','fa-bolt',
+  'fa-circle-question','fa-code','fa-flag-checkered'
+];
+const NAV_GROUPS = [[0,2],[3,5],[6,8],[9,11],[12,16]];
+
+/* ═══════════════════════════════════════════════════════
+   BUILD NAV
+═══════════════════════════════════════════════════════ */
+function buildNav() {
+  const t = T[lang];
+  const list = document.getElementById('nav-list');
+  list.innerHTML = '';
+  const groups = t.navGroups;
+  const ranges = t.navGroupRanges || NAV_GROUPS;
+  ranges.forEach((range, gi) => {
+    const grpDiv = document.createElement('div');
+    grpDiv.className = 'nav-group-label';
+    grpDiv.textContent = groups[gi];
+    list.appendChild(grpDiv);
+    for (let i = range[0]; i <= range[1]; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'nav-item' + (i === section ? ' active' : '');
+      btn.dataset.label = t.nav[i];
+      btn.innerHTML = `<span class="nav-icon"><i class="fa-solid ${NAV_ICONS[i]}"></i></span><span class="nav-label">${t.nav[i]}</span><span class="nav-num">${String(i).padStart(2,'0')}</span>`;
+      btn.onclick = () => navigate(i);
+      list.appendChild(btn);
+    }
+    if (gi < ranges.length - 1) {
+      const div = document.createElement('div');
+      div.className = 'sidebar-divider';
+      list.appendChild(div);
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATE
+═══════════════════════════════════════════════════════ */
+function navigate(idx) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + idx).classList.add('active');
+  section = idx;
+  buildNav();
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('main').scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  // Trigger visualizations
+  if (idx === 4) setTimeout(initSignalCanvas, 100);
+  if (idx === 6) setTimeout(() => { renderFunnel(); renderRetention(); renderLineChart(); }, 100);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════════════════ */
+function updateProgress() {
+  const pct = (section / (TOTAL - 1)) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+/* ═══════════════════════════════════════════════════════
+   LANGUAGE
+═══════════════════════════════════════════════════════ */
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('amp-lang', l);
+  const body = document.body;
+  if (l === 'ar') {
+    body.classList.add('is-ar');
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+    document.getElementById('btn-ar').classList.add('active');
+    document.getElementById('btn-en').classList.remove('active');
+  } else {
+    body.classList.remove('is-ar');
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+    document.getElementById('btn-en').classList.add('active');
+    document.getElementById('btn-ar').classList.remove('active');
+  }
+  applyTranslations();
+  buildNav();
+  if (section === 4) setTimeout(initSignalCanvas, 100);
+  if (section === 6) setTimeout(() => { renderFunnel(); renderRetention(); }, 100);
+}
+
+function applyTranslations() {
+  const t = T[lang];
+  document.getElementById('search').placeholder = t.search_ph || 'Search sections…';
+  Object.keys(t).forEach(key => {
+    if (['nav','navGroups','navGroupRanges','funnel-steps','retention-header','retention-rows','retention-classes'].includes(key)) return;
+    const el = document.getElementById(key);
+    if (el) el.innerHTML = t[key];
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════════════════ */
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('amp-theme', theme);
+  applyTheme();
+}
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('theme-btn');
+  btn.innerHTML = theme === 'dark'
+    ? '<i class="fa-solid fa-moon"></i>'
+    : '<i class="fa-solid fa-sun"></i>';
+  // Re-render charts with new theme colors
+  if (lineChartInstance) { lineChartInstance.destroy(); lineChartInstance = null; }
+  if (section === 6) setTimeout(() => { renderFunnel(); renderRetention(); renderLineChart(); }, 50);
+  if (section === 4) setTimeout(initSignalCanvas, 50);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SIDEBAR MOBILE
+═══════════════════════════════════════════════════════ */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+/* ═══════════════════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════════════════ */
+function filterNav(q) {
+  const items = document.querySelectorAll('.nav-item');
+  q = q.toLowerCase();
+  items.forEach(item => {
+    const label = item.dataset.label || '';
+    item.style.display = (!q || label.toLowerCase().includes(q)) ? '' : 'none';
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════════════ */
+function switchTab(btn, panelId) {
+  const group = btn.closest('.tab-group');
+  group.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  group.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+/* ═══════════════════════════════════════════════════════
+   FAQ
+═══════════════════════════════════════════════════════ */
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+/* ═══════════════════════════════════════════════════════
+   COPY CODE
+═══════════════════════════════════════════════════════ */
+function copyCode(btn) {
+  const pre = btn.closest('pre');
+  const code = pre.querySelector('code');
+  const text = code.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = `<i class="fa-solid fa-copy"></i> ${T[lang]['t-copy'] || 'Copy'}`;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   SIGNAL CANVAS (Section 4)
+═══════════════════════════════════════════════════════ */
+let signalAnimId = null;
+let signalPhase = 0;
+
+function initSignalCanvas() {
+  const canvas = document.getElementById('signal-canvas');
+  if (!canvas) return;
+  if (signalAnimId) cancelAnimationFrame(signalAnimId);
+  drawSignal(canvas);
+}
+
+function getThemeColor() {
+  return theme === 'dark' ? '#ff7a17' : '#c84b00';
+}
+function getGridColor() {
+  return theme === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)';
+}
+
+function drawSignal(canvas) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth;
+  const H = 160;
+  canvas.width = W * window.devicePixelRatio;
+  canvas.height = H * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  const amp  = parseFloat(document.getElementById('amp-slider')?.value  || 1);
+  const freq = parseFloat(document.getElementById('freq-slider')?.value || 1);
+
+  signalPhase += 0.02;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = getGridColor();
+  ctx.lineWidth = 1;
+  for (let y = 0; y <= 4; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, (H / 4) * y);
+    ctx.lineTo(W, (H / 4) * y);
+    ctx.stroke();
+  }
+
+  // Zero line
+  ctx.strokeStyle = theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(0, H / 2);
+  ctx.lineTo(W, H / 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Waveform
+  const maxAmp = (H / 2) * 0.85;
+  ctx.beginPath();
+  ctx.moveTo(0, H / 2);
+  for (let x = 0; x <= W; x++) {
+    const t = (x / W) * Math.PI * 2 * freq + signalPhase;
+    const y = H / 2 - Math.sin(t) * amp * maxAmp * 0.5;
+    ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = getThemeColor();
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Fill under
+  ctx.lineTo(W, H / 2);
+  ctx.lineTo(0, H / 2);
+  ctx.closePath();
+  ctx.fillStyle = theme === 'dark' ? 'rgba(255,122,23,0.06)' : 'rgba(200,75,0,0.05)';
+  ctx.fill();
+
+  signalAnimId = requestAnimationFrame(() => drawSignal(canvas));
+}
+
+function updateSignal() {
+  const ampVal  = document.getElementById('amp-slider').value;
+  const freqVal = document.getElementById('freq-slider').value;
+  document.getElementById('amp-val').textContent  = parseFloat(ampVal).toFixed(1);
+  document.getElementById('freq-val').textContent = parseFloat(freqVal).toFixed(1);
+}
+
+/* ═══════════════════════════════════════════════════════
+   FUNNEL (Section 6)
+═══════════════════════════════════════════════════════ */
+function renderFunnel() {
+  const t = T[lang];
+  const data = t['funnel-steps'];
+  const container = document.getElementById('funnel-container');
+  if (!container) return;
+  container.innerHTML = data.map((step, i) => `
+    <div class="funnel-step-row">
+      <div class="funnel-label-row">
+        <span>${step.label}</span>
+        <span class="funnel-pct-label">${step.pct}%</span>
+      </div>
+      <div class="funnel-bar-track">
+        <div class="funnel-bar-fill" style="width:${step.pct}%; background:${step.color}; transition-delay:${i * 0.12}s">${step.label}</div>
+      </div>
+      ${i > 0 ? `<div class="funnel-drop"><i class="fa-solid fa-caret-down" style="font-size:10px"></i> ${Math.round((data[i].pct / data[i-1].pct) * 100)}% ${lang === 'ar' ? 'من الخطوة السابقة' : 'from prior step'}</div>` : ''}
+    </div>
+  `).join('');
+  // Animate in
+  setTimeout(() => {
+    container.querySelectorAll('.funnel-bar-fill').forEach(b => b.style.width = b.style.width);
+  }, 50);
+}
+
+/* ═══════════════════════════════════════════════════════
+   RETENTION HEATMAP (Section 6)
+═══════════════════════════════════════════════════════ */
+function renderRetention() {
+  const t = T[lang];
+  const table = document.getElementById('retention-table');
+  if (!table) return;
+  const header = t['retention-header'];
+  const rows   = t['retention-rows'];
+  const cls    = t['retention-classes'];
+  let html = `<thead><tr>${header.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach((row, ri) => {
+    html += `<tr>${row.map((cell, ci) => `<td class="${cls[ri][ci] || ''}">${cell}</td>`).join('')}</tr>`;
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LINE CHART (Chart.js, Section 6)
+═══════════════════════════════════════════════════════ */
+let lineChartInstance = null;
+function renderLineChart() {
+  const canvas = document.getElementById('line-chart');
+  if (!canvas) return;
+  if (lineChartInstance) { lineChartInstance.destroy(); lineChartInstance = null; }
+
+  const isDark = theme === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
+  const labelColor = isDark ? '#7d8187' : '#7d8187';
+  const tickColor  = isDark ? '#7d8187' : '#7d8187';
+
+  const labels = Array.from({length: 30}, (_, i) => `Jan ${i + 1}`).filter((_, i) => i % 5 === 0 || i === 29);
+  const allLabels = Array.from({length: 30}, (_, i) => `Jan ${i + 1}`);
+
+  function sine(base, noise, freq) {
+    return allLabels.map((_, i) => Math.max(0, Math.round(base + Math.sin(i / freq) * noise + (Math.random() - 0.5) * noise * 0.3)));
+  }
+
+  lineChartInstance = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: allLabels,
+      datasets: [
+        {
+          label: lang === 'ar' ? 'تسجيل الدخول' : 'Session Started',
+          data: sine(4200, 800, 5),
+          borderColor: '#ff7a17',
+          backgroundColor: 'rgba(255,122,23,0.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 0,
+          pointHitRadius: 10,
+        },
+        {
+          label: lang === 'ar' ? 'الميزة الأساسية' : 'Core Action',
+          data: sine(2100, 400, 7),
+          borderColor: '#a0c3ec',
+          backgroundColor: 'rgba(160,195,236,0.06)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 0,
+          pointHitRadius: 10,
+        },
+        {
+          label: lang === 'ar' ? 'اكتمال الدفع' : 'Checkout Completed',
+          data: sine(520, 120, 9),
+          borderColor: '#c4b5fd',
+          backgroundColor: 'rgba(196,181,253,0.06)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 0,
+          pointHitRadius: 10,
+        },
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          align: 'start',
+          labels: {
+            color: labelColor,
+            font: { family: "'JetBrains Mono', monospace", size: 11 },
+            boxWidth: 12,
+            usePointStyle: true,
+            pointStyle: 'line',
+          }
+        },
+        tooltip: {
+          backgroundColor: isDark ? '#191919' : '#f0efeb',
+          borderColor: isDark ? '#212327' : '#dcddd8',
+          borderWidth: 1,
+          titleColor: isDark ? '#ffffff' : '#0a0a0a',
+          bodyColor: isDark ? '#dadbdf' : '#44464a',
+          titleFont: { family: "'JetBrains Mono', monospace", size: 11 },
+          bodyFont: { family: "'JetBrains Mono', monospace", size: 11 },
+          padding: 12,
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: gridColor, drawBorder: false },
+          ticks: {
+            color: tickColor,
+            font: { family: "'JetBrains Mono', monospace", size: 10 },
+            maxTicksLimit: 6,
+          },
+        },
+        y: {
+          grid: { color: gridColor, drawBorder: false },
+          ticks: {
+            color: tickColor,
+            font: { family: "'JetBrains Mono', monospace", size: 10 },
+            callback: v => v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v,
+          },
+        }
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+(function init() {
+  applyTheme();
+  setLang(lang);
+  updateProgress();
+  navigate(0);
+
+  // Restore section from hash if any
+  const hash = window.location.hash.replace('#','');
+  const idx = parseInt(hash);
+  if (!isNaN(idx) && idx >= 0 && idx < TOTAL) navigate(idx);
+})();
+</script>
+</body>
+</html>
